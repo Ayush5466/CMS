@@ -1,0 +1,1101 @@
+<div class="cms-page-container">
+  <!-- Header -->
+  <div class="cms-page-hero">
+    <div>
+      <h1 class="cms-page-title">Section Templates</h1>
+      <p class="cms-page-subtitle">Create, customize, preview, and reuse dynamic section templates across your CMS pages.</p>
+    </div>
+
+    <div class="hero-right">
+      <div class="stat-pills">
+        <span class="stat-pill"><strong>{{ stats().total }}</strong> Total</span>
+        <span class="stat-pill is-active"><strong>{{ stats().active }}</strong> Active</span>
+        <span class="stat-pill"><strong>{{ stats().system }}</strong> System</span>
+      </div>
+      <button type="button" class="cms-btn cms-btn-primary" (click)="openCreateDrawer()">
+        <app-cms-icon name="plus" [size]="16" /> Create New Template
+      </button>
+    </div>
+  </div>
+
+  <!-- Search, Filter & Sort Toolbar -->
+  <div class="cms-card toolbar-card">
+    <div class="search-wrap">
+      <app-cms-icon name="search" [size]="15" />
+      <input
+        type="text"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event); onFilterChanged()"
+        placeholder="Search templates by name, description, or category..."
+        aria-label="Search templates" />
+      @if (searchTerm()) {
+        <button type="button" class="clear-search-btn" (click)="searchTerm.set(''); onFilterChanged()" aria-label="Clear search">
+          <app-cms-icon name="close" [size]="14" />
+        </button>
+      }
+    </div>
+
+    <div class="filter-controls">
+      <select
+        class="cms-select filter-select"
+        [ngModel]="selectedCategory()"
+        (ngModelChange)="selectedCategory.set($event); onFilterChanged()"
+        aria-label="Filter by category">
+        <option value="">All Categories</option>
+        @for (cat of availableCategories(); track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+
+      <select
+        class="cms-select filter-select"
+        [ngModel]="selectedType()"
+        (ngModelChange)="selectedType.set($event); onFilterChanged()"
+        aria-label="Filter by section type">
+        <option value="">All Section Types</option>
+        @for (t of sectionTypes(); track t.typeKey) {
+          <option [value]="t.typeKey">{{ t.displayName }}</option>
+        }
+      </select>
+
+      <select
+        class="cms-select filter-select"
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="selectedStatus.set($event); onFilterChanged()"
+        aria-label="Filter by status">
+        <option value="all">All Statuses</option>
+        <option value="active">Active Only</option>
+        <option value="inactive">Inactive Only</option>
+      </select>
+
+      <select
+        class="cms-select filter-select"
+        [ngModel]="sortBy()"
+        (ngModelChange)="sortBy.set($event); onFilterChanged()"
+        aria-label="Sort templates">
+        <option value="updatedDesc">Last Updated (Newest)</option>
+        <option value="updatedAsc">Last Updated (Oldest)</option>
+        <option value="nameAsc">Name (A–Z)</option>
+        <option value="nameDesc">Name (Z–A)</option>
+        <option value="categoryAsc">Category (A–Z)</option>
+        <option value="typeAsc">Section Type (A–Z)</option>
+      </select>
+
+      @if (hasActiveFilters()) {
+        <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="clearFilters()">
+          Reset
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  @if (notice()) {
+    <div class="cms-alert is-success" role="status">
+      <app-cms-icon name="check" [size]="16" />
+      <span>{{ notice() }}</span>
+      <button type="button" class="alert-close" (click)="notice.set(null)" aria-label="Dismiss">
+        <app-cms-icon name="close" [size]="14" />
+      </button>
+    </div>
+  }
+  @if (error()) {
+    <div class="cms-alert is-error" role="alert">
+      <app-cms-icon name="alert" [size]="16" />
+      <span>{{ error() }}</span>
+      <button type="button" class="alert-close" (click)="error.set(null)" aria-label="Dismiss">
+        <app-cms-icon name="close" [size]="14" />
+      </button>
+    </div>
+  }
+
+  <!-- Loading Skeletons -->
+  @if (loading()) {
+    <div class="tpl-grid">
+      @for (sk of [1, 2, 3, 4, 5, 6]; track sk) {
+        <div class="cms-card tpl-skeleton-card">
+          <div class="cms-skeleton sk-thumb"></div>
+          <div class="sk-body">
+            <div class="cms-skeleton" style="height: 14px; width: 42%;"></div>
+            <div class="cms-skeleton" style="height: 20px; width: 78%;"></div>
+            <div class="cms-skeleton" style="height: 14px; width: 92%;"></div>
+            <div class="cms-skeleton" style="height: 34px; width: 100%; margin-top: 8px;"></div>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Cards Grid -->
+    <div class="tpl-grid">
+      @for (tpl of pagedTemplates(); track tpl.id) {
+        <article class="cms-card cms-card-hover tpl-card" [class.is-inactive]="tpl.isActive === false">
+          <!-- Thumbnail or Miniature Live Style Preview -->
+          <div class="tpl-thumb-wrap" (click)="openPreviewModal(tpl)" role="button" tabindex="0" (keydown.enter)="openPreviewModal(tpl)" title="Click to preview template">
+            @if (tpl.thumbnailUrl && !brokenThumbIds()[tpl.id]) {
+              <img
+                [src]="tpl.thumbnailUrl"
+                [alt]="tpl.name"
+                class="tpl-thumb-img"
+                (error)="markThumbBroken(tpl.id)" />
+            } @else {
+              <div class="tpl-visual-preview" [ngStyle]="getCardPreviewStyle(tpl)">
+                <span class="mini-eyebrow">{{ getSectionTypeLabel(tpl.sectionTypeKey) }}</span>
+                <strong class="mini-heading">{{ getCardHeadingSnippet(tpl) }}</strong>
+                @if (getCardSubheadingSnippet(tpl)) {
+                  <span class="mini-sub">{{ getCardSubheadingSnippet(tpl) }}</span>
+                }
+              </div>
+            }
+
+            <div class="thumb-badges-top">
+              <span class="thumb-type-pill">{{ getSectionTypeLabel(tpl.sectionTypeKey) }}</span>
+              <span class="cms-badge" [class.is-success]="tpl.isActive !== false" [class.is-warning]="tpl.isActive === false">
+                {{ tpl.isActive !== false ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+
+            <div class="thumb-hover-cta">
+              <app-cms-icon name="eye" [size]="15" /> Live Preview
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="tpl-card-body">
+            <div class="tpl-meta-row">
+              <span class="cms-badge is-primary">{{ tpl.category }}</span>
+              @if (tpl.isSystemTemplate) {
+                <span class="cms-badge">System Preset</span>
+              }
+              @if ((tpl.usageCount ?? 0) > 0) {
+                <span class="usage-chip" title="Sections using this template">
+                  {{ tpl.usageCount }} in use
+                </span>
+              }
+            </div>
+
+            <h3 class="tpl-title" [title]="tpl.name">{{ tpl.name }}</h3>
+            <p class="tpl-desc">{{ tpl.description || 'Pre-configured reusable CMS section template.' }}</p>
+
+            <div class="tpl-updated-row">
+              <app-cms-icon name="clock" [size]="13" />
+              <span [title]="(tpl.updatedAt || tpl.createdAt) | date:'medium'">
+                Updated {{ (tpl.updatedAt || tpl.createdAt) | date:'mediumDate' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Actions -->
+          <div class="tpl-card-actions">
+            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openPreviewModal(tpl)" title="Preview template">
+              <app-cms-icon name="eye" [size]="13" /> Preview
+            </button>
+            <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" (click)="openEditDrawer(tpl)" title="Edit template">
+              <app-cms-icon name="edit" [size]="13" /> Edit
+            </button>
+            <button
+              type="button"
+              class="cms-btn cms-btn-secondary cms-btn-sm"
+              [disabled]="duplicatingId() === tpl.id"
+              (click)="duplicateTemplate(tpl)"
+              title="Duplicate template">
+              <app-cms-icon name="copy" [size]="13" /> {{ duplicatingId() === tpl.id ? 'Copying...' : 'Duplicate' }}
+            </button>
+            <button
+              type="button"
+              class="cms-btn cms-btn-danger cms-btn-sm"
+              [disabled]="tpl.isSystemTemplate"
+              (click)="requestDelete(tpl)"
+              [title]="tpl.isSystemTemplate ? 'System templates cannot be deleted' : 'Delete template'">
+              <app-cms-icon name="trash" [size]="13" /> Delete
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="cms-card cms-empty-state" style="grid-column: 1 / -1;">
+          <app-cms-icon name="templates" [size]="38" />
+          <h3>{{ hasActiveFilters() ? 'No templates match your filters' : 'No section templates yet' }}</h3>
+          <p>
+            {{
+              hasActiveFilters()
+                ? 'Try clearing your search term or switching category, section type, or status filters.'
+                : 'Create your first reusable section template with custom content, styles, animations, and responsive layout.'
+            }}
+          </p>
+          <div class="empty-actions">
+            @if (hasActiveFilters()) {
+              <button type="button" class="cms-btn cms-btn-secondary" (click)="clearFilters()">Clear Filters</button>
+            }
+            <button type="button" class="cms-btn cms-btn-primary" (click)="openCreateDrawer()">
+              <app-cms-icon name="plus" [size]="15" /> Create New Template
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Pagination Bar -->
+    @if (totalFiltered() > 0) {
+      <div class="cms-card pager-bar">
+        <div class="pager-info">
+          <span>{{ pageRangeLabel() }}</span>
+          <label class="page-size-wrap">
+            <span>Per page</span>
+            <select class="cms-select size-select" [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)">
+              <option [ngValue]="6">6</option>
+              <option [ngValue]="9">9</option>
+              <option [ngValue]="12">12</option>
+              <option [ngValue]="24">24</option>
+            </select>
+          </label>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="pager-btns">
+            <button
+              type="button"
+              class="cms-btn cms-btn-secondary cms-btn-sm"
+              [disabled]="pageNumber() <= 1"
+              (click)="setPage(pageNumber() - 1)">
+              ← Previous
+            </button>
+
+            @for (p of pageNumbers(); track p) {
+              <button
+                type="button"
+                class="cms-btn cms-btn-sm"
+                [class.cms-btn-primary]="p === pageNumber()"
+                [class.cms-btn-secondary]="p !== pageNumber()"
+                (click)="setPage(p)">
+                {{ p }}
+              </button>
+            }
+
+            <button
+              type="button"
+              class="cms-btn cms-btn-secondary cms-btn-sm"
+              [disabled]="pageNumber() >= totalPages()"
+              (click)="setPage(pageNumber() + 1)">
+              Next →
+            </button>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- =======================================================================
+     CREATE / EDIT TEMPLATE SLIDE-OVER DRAWER
+     ======================================================================= -->
+@if (drawerOpen()) {
+  <div class="cms-modal-root drawer-backdrop" (click)="closeDrawer()">
+    <aside
+      class="template-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tpl-drawer-title"
+      (click)="$event.stopPropagation()">
+      <!-- Drawer Header -->
+      <header class="drawer-head">
+        <div class="drawer-title-group">
+          <div class="drawer-badges">
+            <span class="cms-badge is-primary">{{ editingTemplateId() ? 'Edit Template' : 'Create Template' }}</span>
+            @if (editingIsSystem()) {
+              <span class="cms-badge">System Preset</span>
+            }
+            @if (metaForm.controls.sectionTypeKey.value) {
+              <span class="cms-badge">{{ getSectionTypeLabel(metaForm.controls.sectionTypeKey.value) }}</span>
+            }
+          </div>
+          <h2 id="tpl-drawer-title">
+            {{ editingTemplateId() ? (metaForm.controls.name.value || 'Edit Section Template') : 'Create New Section Template' }}
+          </h2>
+        </div>
+
+        <button type="button" class="close-btn" (click)="closeDrawer()" [disabled]="saving()" aria-label="Close drawer">
+          <app-cms-icon name="close" [size]="18" />
+        </button>
+      </header>
+
+      <!-- Drawer Tabs -->
+      <nav class="drawer-tabs" role="tablist">
+        <button type="button" role="tab" [class.active]="drawerTab() === 'general'" (click)="drawerTab.set('general')">
+          <span>1. Details &amp; Thumbnail</span>
+          @if (tabHasErrors('general')) { <span class="err-dot" title="Contains validation errors"></span> }
+        </button>
+        <button type="button" role="tab" [class.active]="drawerTab() === 'content'" (click)="drawerTab.set('content')">
+          <span>2. Content Config <span class="cms-req-star">*</span></span>
+          @if (tabHasErrors('content')) { <span class="err-dot" title="Contains validation errors"></span> }
+        </button>
+        <button type="button" role="tab" [class.active]="drawerTab() === 'style'" (click)="drawerTab.set('style')">
+          <span>3. Style &amp; Layout</span>
+          @if (tabHasErrors('style')) { <span class="err-dot" title="Contains validation errors"></span> }
+        </button>
+        <button type="button" role="tab" [class.active]="drawerTab() === 'motion'" (click)="drawerTab.set('motion')">
+          <span>4. Animation &amp; Responsive</span>
+          @if (tabHasErrors('motion')) { <span class="err-dot" title="Contains validation errors"></span> }
+        </button>
+        <button type="button" role="tab" [class.active]="drawerTab() === 'preview'" (click)="drawerTab.set('preview')">
+          <app-cms-icon name="eye" [size]="14" /> <span>Live Preview</span>
+        </button>
+      </nav>
+
+      @if (drawerError()) {
+        <div class="cms-alert is-error drawer-alert" role="alert">
+          <app-cms-icon name="alert" [size]="15" />
+          <span>{{ drawerError() }}</span>
+        </div>
+      }
+
+      <!-- Drawer Body -->
+      <div class="drawer-body" [class.cms-submitted]="drawerSubmitted()">
+        @if (drawerLoading()) {
+          <div class="drawer-loading-state">
+            <div class="cms-skeleton" style="height: 22px; width: 45%;"></div>
+            <div class="cms-skeleton" style="height: 44px; width: 100%;"></div>
+            <div class="cms-skeleton" style="height: 44px; width: 100%;"></div>
+            <div class="cms-skeleton" style="height: 120px; width: 100%;"></div>
+          </div>
+        } @else {
+          <!-- TAB 1: GENERAL DETAILS & THUMBNAIL -->
+          @if (drawerTab() === 'general') {
+            <form [formGroup]="metaForm" class="form-section-stack" novalidate>
+              <div class="two-col">
+                <app-cms-form-field
+                  label="Template Name"
+                  forId="tpl-name"
+                  [required]="true"
+                  [control]="metaForm.controls.name"
+                  [submitted]="drawerSubmitted()">
+                  <input id="tpl-name" class="cms-input" type="text" formControlName="name" placeholder="e.g. Modern Startup Hero" />
+                </app-cms-form-field>
+
+                <app-cms-form-field
+                  label="Template Category"
+                  forId="tpl-category"
+                  [required]="true"
+                  [control]="metaForm.controls.category"
+                  [submitted]="drawerSubmitted()"
+                  hint="Pick an existing category or type a custom one.">
+                  <input
+                    id="tpl-category"
+                    class="cms-input"
+                    type="text"
+                    list="tpl-category-options"
+                    formControlName="category"
+                    placeholder="e.g. Hero, Business, Media" />
+                  <datalist id="tpl-category-options">
+                    @for (cat of availableCategories(); track cat) {
+                      <option [value]="cat"></option>
+                    }
+                  </datalist>
+                </app-cms-form-field>
+              </div>
+
+              <div class="two-col">
+                <app-cms-form-field
+                  label="Section Type"
+                  forId="tpl-section-type"
+                  [required]="true"
+                  [control]="metaForm.controls.sectionTypeKey"
+                  [submitted]="drawerSubmitted()"
+                  hint="Dynamically loads fields and defaults for the chosen section component.">
+                  <select
+                    id="tpl-section-type"
+                    class="cms-select"
+                    formControlName="sectionTypeKey"
+                    (ngModelChange)="onSectionTypeChanged($event)">
+                    <option value="">Select Section Type...</option>
+                    @for (st of sectionTypes(); track st.typeKey) {
+                      <option [value]="st.typeKey">{{ st.displayName }} ({{ st.typeKey }})</option>
+                    }
+                  </select>
+                </app-cms-form-field>
+
+                <div class="cms-field">
+                  <label class="cms-field-label">Template Status</label>
+                  <label class="status-switch-card">
+                    <input type="checkbox" formControlName="isActive" />
+                    <span class="switch-track"></span>
+                    <span class="switch-copy">
+                      <strong>{{ metaForm.controls.isActive.value ? 'Active' : 'Inactive' }}</strong>
+                      <small>{{ metaForm.controls.isActive.value ? 'Visible in Page Builder' : 'Hidden from Page Builder' }}</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <app-cms-form-field
+                label="Description"
+                forId="tpl-desc"
+                [showOptional]="true"
+                [control]="metaForm.controls.description"
+                [submitted]="drawerSubmitted()">
+                <textarea
+                  id="tpl-desc"
+                  class="cms-textarea"
+                  rows="3"
+                  formControlName="description"
+                  placeholder="Short summary of when and where this section template should be used..."></textarea>
+              </app-cms-form-field>
+
+              <!-- Template Thumbnail Upload & Picker -->
+              <div class="thumbnail-panel">
+                <app-cms-form-field
+                  label="Template Thumbnail"
+                  forId="tpl-thumb"
+                  [showOptional]="true"
+                  [control]="metaForm.controls.thumbnailUrl"
+                  [submitted]="drawerSubmitted()"
+                  hint="Upload JPG/PNG/WebP/GIF/ICO (max 10 MB), pick from Media Library, or paste a URL.">
+                  <div class="thumb-input-row">
+                    <input
+                      id="tpl-thumb"
+                      class="cms-input"
+                      type="text"
+                      formControlName="thumbnailUrl"
+                      placeholder="/uploads/images/... or https://..." />
+                    <label class="cms-btn cms-btn-secondary cms-btn-sm upload-lbl">
+                      <app-cms-icon name="upload" [size]="14" />
+                      <span>{{ uploadingThumbnail() ? 'Uploading...' : 'Upload' }}</span>
+                      <input type="file" hidden accept=".jpg,.jpeg,.png,.webp,.gif,.ico" (change)="onThumbnailFileSelected($event)" />
+                    </label>
+                    <button
+                      type="button"
+                      class="cms-btn cms-btn-secondary cms-btn-sm"
+                      (click)="openMediaPicker({ target: 'thumbnail', mediaType: 'Image' })">
+                      <app-cms-icon name="media" [size]="14" /> Library
+                    </button>
+                    @if (metaForm.controls.thumbnailUrl.value) {
+                      <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" (click)="clearThumbnail()">
+                        Clear
+                      </button>
+                    }
+                  </div>
+                </app-cms-form-field>
+
+                @if (thumbnailUploadError()) {
+                  <div class="cms-field-error" role="alert">
+                    <app-cms-icon name="alert" [size]="13" />
+                    <span>{{ thumbnailUploadError() }}</span>
+                  </div>
+                }
+
+                @if (metaForm.controls.thumbnailUrl.value) {
+                  <div class="thumb-preview-box">
+                    <img [src]="metaForm.controls.thumbnailUrl.value" alt="Template thumbnail preview" />
+                  </div>
+                }
+              </div>
+            </form>
+          }
+
+          <!-- TAB 2: DYNAMIC CONTENT CONFIGURATION -->
+          @if (drawerTab() === 'content') {
+            <div class="form-section-stack">
+              <div class="section-panel-head">
+                <div>
+                  <h3>{{ getSectionTypeLabel(metaForm.controls.sectionTypeKey.value) }} Content Fields</h3>
+                  <p>Fields below update dynamically based on the selected Section Type.</p>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="resetContentToSectionDefaults()">
+                    Load Section Defaults
+                  </button>
+                  <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="showRawJson.set(!showRawJson())">
+                    {{ showRawJson() ? 'Hide Raw JSON' : 'Raw JSON' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Scalar Dynamic Fields -->
+              <form [formGroup]="contentFieldsForm" class="dynamic-fields-grid" novalidate>
+                @for (field of activeSchema().fields; track field.key) {
+                  <div [class.span-full]="!field.halfWidth">
+                    @if (field.type === 'toggle') {
+                      <label class="toggle-row-box">
+                        <input type="checkbox" [formControlName]="field.key" />
+                        <span>{{ field.label }}</span>
+                      </label>
+                    } @else {
+                      <app-cms-form-field
+                        [label]="field.label"
+                        [required]="!!field.required"
+                        [showOptional]="!field.required"
+                        [control]="getContentControl(field.key)"
+                        [submitted]="drawerSubmitted()"
+                        [hint]="field.hint || ''">
+                        @switch (field.type) {
+                          @case ('textarea') {
+                            <textarea
+                              class="cms-textarea"
+                              rows="3"
+                              [formControlName]="field.key"
+                              [placeholder]="field.placeholder || ''"></textarea>
+                          }
+                          @case ('richtext') {
+                            <div class="rich-toolbar">
+                              <button type="button" (click)="insertRichTextSnippet(field.key, 'b')"><b>B</b></button>
+                              <button type="button" (click)="insertRichTextSnippet(field.key, 'i')"><i>I</i></button>
+                              <button type="button" (click)="insertRichTextSnippet(field.key, 'h3')">H3</button>
+                              <button type="button" (click)="insertRichTextSnippet(field.key, 'ul')">List</button>
+                              <button type="button" (click)="insertRichTextSnippet(field.key, 'a')">Link</button>
+                            </div>
+                            <textarea
+                              class="cms-textarea"
+                              rows="4"
+                              [formControlName]="field.key"
+                              [placeholder]="field.placeholder || ''"></textarea>
+                          }
+                          @case ('select') {
+                            <select class="cms-select" [formControlName]="field.key">
+                              @for (opt of field.options || []; track opt.value) {
+                                <option [value]="opt.value">{{ opt.label }}</option>
+                              }
+                            </select>
+                          }
+                          @case ('media-image') {
+                            <div class="media-row">
+                              <input class="cms-input" type="text" [formControlName]="field.key" [placeholder]="field.placeholder || '/uploads/...'" />
+                              <button
+                                type="button"
+                                class="cms-btn cms-btn-secondary cms-btn-sm"
+                                (click)="openMediaPicker({ target: 'contentField', fieldKey: field.key, mediaType: 'Image' })">
+                                Browse
+                              </button>
+                            </div>
+                            @if (getContentControl(field.key)?.value) {
+                              <img [src]="getContentControl(field.key)?.value" alt="Field preview" class="mini-field-img" />
+                            }
+                          }
+                          @case ('media-video') {
+                            <div class="media-row">
+                              <input class="cms-input" type="text" [formControlName]="field.key" [placeholder]="field.placeholder || '/assets/...'" />
+                              <button
+                                type="button"
+                                class="cms-btn cms-btn-secondary cms-btn-sm"
+                                (click)="openMediaPicker({ target: 'contentField', fieldKey: field.key, mediaType: 'Video' })">
+                                Browse
+                              </button>
+                            </div>
+                          }
+                          @case ('color') {
+                            <div class="color-row">
+                              <input type="color" [value]="getContentControl(field.key)?.value || '#3a1c91'" (input)="getContentControl(field.key)?.setValue($any($event.target).value)" />
+                              <input class="cms-input" type="text" [formControlName]="field.key" />
+                            </div>
+                          }
+                          @default {
+                            <input
+                              class="cms-input"
+                              [type]="field.type === 'email' ? 'email' : field.type === 'number' ? 'number' : 'text'"
+                              [formControlName]="field.key"
+                              [placeholder]="field.placeholder || ''" />
+                          }
+                        }
+                      </app-cms-form-field>
+                    }
+                  </div>
+                }
+              </form>
+
+              <!-- Dynamic Repeatable Collection Items (Service Cards, Gallery Images, FAQ, Team, Pricing, etc.) -->
+              @if (activeSchema().collection; as col) {
+                <div class="collection-panel">
+                  <div class="collection-head">
+                    <div>
+                      <h4>
+                        {{ col.label }} ({{ contentItemsArray.length }})
+                        @if ((col.minItems ?? 0) > 0) {
+                          <span class="cms-req-star">*</span>
+                        }
+                      </h4>
+                      <small>Add, reorder, or customize individual {{ col.singularLabel.toLowerCase() }} entries.</small>
+                    </div>
+                    <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" (click)="addCollectionItem()">
+                      <app-cms-icon name="plus" [size]="14" /> Add {{ col.singularLabel }}
+                    </button>
+                  </div>
+
+                  @if (contentItemsArray.invalid && (contentItemsArray.touched || drawerSubmitted())) {
+                    <div class="cms-field-error" role="alert">
+                      <app-cms-icon name="alert" [size]="13" />
+                      <span>{{ contentItemsArray.errors?.['minItems'] || 'Please check items below.' }}</span>
+                    </div>
+                  }
+
+                  <div class="collection-items">
+                    @for (itemGrp of contentItemsArray.controls; track $index; let idx = $index) {
+                      <div class="collection-item-card" [formGroup]="itemGrp">
+                        <div class="item-card-head">
+                          <strong>{{ col.singularLabel }} #{{ idx + 1 }}</strong>
+                          <div class="item-card-btns">
+                            <button type="button" class="icon-mini-btn" [disabled]="idx === 0" (click)="moveCollectionItem(idx, -1)" title="Move up">↑</button>
+                            <button type="button" class="icon-mini-btn" [disabled]="idx === contentItemsArray.length - 1" (click)="moveCollectionItem(idx, 1)" title="Move down">↓</button>
+                            <button type="button" class="icon-mini-btn is-danger" (click)="removeCollectionItem(idx)" title="Remove item">
+                              <app-cms-icon name="trash" [size]="13" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="dynamic-fields-grid">
+                          @for (sub of col.fields; track sub.key) {
+                            <div [class.span-full]="!sub.halfWidth">
+                              @if (sub.type === 'toggle') {
+                                <label class="toggle-row-box">
+                                  <input type="checkbox" [formControlName]="sub.key" />
+                                  <span>{{ sub.label }}</span>
+                                </label>
+                              } @else {
+                                <app-cms-form-field
+                                  [label]="sub.label"
+                                  [required]="!!sub.required"
+                                  [showOptional]="!sub.required"
+                                  [control]="getItemControl(itemGrp, sub.key)"
+                                  [submitted]="drawerSubmitted()">
+                                  @switch (sub.type) {
+                                    @case ('textarea') {
+                                      <textarea class="cms-textarea" rows="2" [formControlName]="sub.key" [placeholder]="sub.placeholder || ''"></textarea>
+                                    }
+                                    @case ('tags') {
+                                      <textarea class="cms-textarea" rows="3" [formControlName]="sub.key" [placeholder]="sub.placeholder || ''"></textarea>
+                                    }
+                                    @case ('media-image') {
+                                      <div class="media-row">
+                                        <input class="cms-input" type="text" [formControlName]="sub.key" [placeholder]="sub.placeholder || ''" />
+                                        <button
+                                          type="button"
+                                          class="cms-btn cms-btn-secondary cms-btn-sm"
+                                          (click)="openMediaPicker({ target: 'collectionField', fieldKey: sub.key, collectionIndex: idx, mediaType: 'Image' })">
+                                          Browse
+                                        </button>
+                                      </div>
+                                      @if (getItemControl(itemGrp, sub.key)?.value) {
+                                        <img [src]="getItemControl(itemGrp, sub.key)?.value" alt="Item preview" class="mini-field-img" />
+                                      }
+                                    }
+                                    @case ('color') {
+                                      <div class="color-row">
+                                        <input type="color" [value]="getItemControl(itemGrp, sub.key)?.value || '#3a1c91'" (input)="getItemControl(itemGrp, sub.key)?.setValue($any($event.target).value)" />
+                                        <input class="cms-input" type="text" [formControlName]="sub.key" />
+                                      </div>
+                                    }
+                                    @default {
+                                      <input
+                                        class="cms-input"
+                                        [type]="sub.type === 'number' ? 'number' : 'text'"
+                                        [formControlName]="sub.key"
+                                        [placeholder]="sub.placeholder || ''" />
+                                    }
+                                  }
+                                </app-cms-form-field>
+                              }
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    } @empty {
+                      <div class="collection-empty">
+                        No {{ col.label.toLowerCase() }} added yet. Click "Add {{ col.singularLabel }}" above.
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- Optional Synchronized Raw JSON View -->
+              @if (showRawJson()) {
+                <div class="raw-json-box">
+                  <div class="raw-json-head">
+                    <label class="cms-field-label">Raw Content JSON</label>
+                    <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="applyRawJsonToForm()">
+                      Apply JSON to Fields
+                    </button>
+                  </div>
+                  <textarea class="cms-textarea code-area" rows="8" [formControl]="rawContentJsonControl"></textarea>
+                  @if (rawJsonError()) {
+                    <div class="cms-field-error" role="alert">
+                      <app-cms-icon name="alert" [size]="13" /> <span>{{ rawJsonError() }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          <!-- TAB 3: DEFAULT STYLE CONFIGURATION -->
+          @if (drawerTab() === 'style') {
+            <form [formGroup]="styleForm" class="form-section-stack" novalidate>
+              <div class="style-card-group">
+                <h4><app-cms-icon name="palette" [size]="15" /> Background &amp; Overlay</h4>
+                <div class="two-col">
+                  <app-cms-form-field label="Background Fill Type" [required]="true" [control]="styleForm.controls.backgroundType">
+                    <select class="cms-select" formControlName="backgroundType">
+                      <option value="solid">Solid Color</option>
+                      <option value="gradient">Linear Gradient</option>
+                      <option value="image">Background Image</option>
+                      <option value="video">Background Video</option>
+                    </select>
+                  </app-cms-form-field>
+
+                  @if (styleForm.controls.backgroundType.value === 'solid') {
+                    <app-cms-form-field label="Background Color" [required]="true" [control]="styleForm.controls.backgroundColor" [submitted]="drawerSubmitted()">
+                      <div class="color-row">
+                        <input type="color" [value]="styleForm.controls.backgroundColor.value" (input)="styleForm.controls.backgroundColor.setValue($any($event.target).value)" />
+                        <input class="cms-input" type="text" formControlName="backgroundColor" />
+                      </div>
+                    </app-cms-form-field>
+                  }
+                </div>
+
+                @if (styleForm.controls.backgroundType.value === 'gradient') {
+                  <div class="three-col">
+                    <app-cms-form-field label="Gradient From" [required]="true" [control]="styleForm.controls.gradientFrom" [submitted]="drawerSubmitted()">
+                      <div class="color-row">
+                        <input type="color" [value]="styleForm.controls.gradientFrom.value" (input)="styleForm.controls.gradientFrom.setValue($any($event.target).value)" />
+                        <input class="cms-input" type="text" formControlName="gradientFrom" />
+                      </div>
+                    </app-cms-form-field>
+                    <app-cms-form-field label="Gradient To" [required]="true" [control]="styleForm.controls.gradientTo" [submitted]="drawerSubmitted()">
+                      <div class="color-row">
+                        <input type="color" [value]="styleForm.controls.gradientTo.value" (input)="styleForm.controls.gradientTo.setValue($any($event.target).value)" />
+                        <input class="cms-input" type="text" formControlName="gradientTo" />
+                      </div>
+                    </app-cms-form-field>
+                    <app-cms-form-field [label]="'Angle (' + styleForm.controls.gradientAngle.value + '°)'" [control]="styleForm.controls.gradientAngle">
+                      <input type="range" min="0" max="360" step="15" formControlName="gradientAngle" />
+                    </app-cms-form-field>
+                  </div>
+                }
+
+                @if (styleForm.controls.backgroundType.value === 'image') {
+                  <app-cms-form-field label="Background Image" [required]="true" [control]="styleForm.controls.backgroundImageUrl" [submitted]="drawerSubmitted()">
+                    <div class="media-row">
+                      <input class="cms-input" type="text" formControlName="backgroundImageUrl" placeholder="/uploads/..." />
+                      <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openMediaPicker({ target: 'styleBgImage', mediaType: 'Image' })">Browse</button>
+                    </div>
+                  </app-cms-form-field>
+                }
+
+                @if (styleForm.controls.backgroundType.value === 'video') {
+                  <app-cms-form-field label="Background Video" [required]="true" [control]="styleForm.controls.backgroundVideoUrl" [submitted]="drawerSubmitted()">
+                    <div class="media-row">
+                      <input class="cms-input" type="text" formControlName="backgroundVideoUrl" placeholder="/assets/..." />
+                      <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openMediaPicker({ target: 'styleBgVideo', mediaType: 'Video' })">Browse</button>
+                    </div>
+                  </app-cms-form-field>
+                }
+
+                @if (styleForm.controls.backgroundType.value === 'image' || styleForm.controls.backgroundType.value === 'video') {
+                  <div class="two-col">
+                    <app-cms-form-field label="Overlay Color" [control]="styleForm.controls.overlayColor">
+                      <div class="color-row">
+                        <input type="color" [value]="styleForm.controls.overlayColor.value" (input)="styleForm.controls.overlayColor.setValue($any($event.target).value)" />
+                        <input class="cms-input" type="text" formControlName="overlayColor" />
+                      </div>
+                    </app-cms-form-field>
+                    <app-cms-form-field [label]="'Overlay Opacity (' + styleForm.controls.overlayOpacity.value + ')'" [control]="styleForm.controls.overlayOpacity">
+                      <input type="range" min="0" max="0.95" step="0.05" formControlName="overlayOpacity" />
+                    </app-cms-form-field>
+                  </div>
+                }
+              </div>
+
+              <div class="style-card-group">
+                <h4><app-cms-icon name="type" [size]="15" /> Typography</h4>
+                <div class="two-col">
+                  <app-cms-form-field label="Font Family" [required]="true" [control]="styleForm.controls.fontFamily" [submitted]="drawerSubmitted()">
+                    <select class="cms-select" formControlName="fontFamily">
+                      <option value="Poppins">Poppins</option>
+                      <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                      <option value="Inter">Inter</option>
+                      <option value="Roboto">Roboto</option>
+                      <option value="Georgia">Georgia</option>
+                    </select>
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Base Font Size" [control]="styleForm.controls.fontSize" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="fontSize" placeholder="16px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Heading Color" [control]="styleForm.controls.headingColor" [submitted]="drawerSubmitted()">
+                    <div class="color-row">
+                      <input type="color" [value]="styleForm.controls.headingColor.value" (input)="styleForm.controls.headingColor.setValue($any($event.target).value)" />
+                      <input class="cms-input" type="text" formControlName="headingColor" />
+                    </div>
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Body Text Color" [control]="styleForm.controls.textColor" [submitted]="drawerSubmitted()">
+                    <div class="color-row">
+                      <input type="color" [value]="styleForm.controls.textColor.value" (input)="styleForm.controls.textColor.setValue($any($event.target).value)" />
+                      <input class="cms-input" type="text" formControlName="textColor" />
+                    </div>
+                  </app-cms-form-field>
+                </div>
+              </div>
+
+              <div class="style-card-group">
+                <h4><app-cms-icon name="layout" [size]="15" /> Layout, Spacing &amp; Effects</h4>
+                <div class="three-col">
+                  <app-cms-form-field label="Text Alignment" [control]="styleForm.controls.textAlign">
+                    <select class="cms-select" formControlName="textAlign">
+                      <option value="left">Left</option>
+                      <option value="center">Center</option>
+                      <option value="right">Right</option>
+                    </select>
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Max Width" [control]="styleForm.controls.maxWidth" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="maxWidth" placeholder="1280px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Min Height" [control]="styleForm.controls.minHeight" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="minHeight" placeholder="auto" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Padding Top" [control]="styleForm.controls.paddingTop" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="paddingTop" placeholder="64px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Padding Bottom" [control]="styleForm.controls.paddingBottom" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="paddingBottom" placeholder="64px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Border Radius" [control]="styleForm.controls.borderRadius" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="borderRadius" placeholder="0px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Padding Left" [control]="styleForm.controls.paddingLeft" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="paddingLeft" placeholder="24px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Padding Right" [control]="styleForm.controls.paddingRight" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="text" formControlName="paddingRight" placeholder="24px" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Box Shadow" [control]="styleForm.controls.boxShadow">
+                    <select class="cms-select" formControlName="boxShadow">
+                      <option value="none">None</option>
+                      <option value="0 8px 24px rgba(15,23,42,0.08)">Subtle Card Shadow</option>
+                      <option value="0 20px 44px rgba(15,23,42,0.14)">Elevated Shadow</option>
+                    </select>
+                  </app-cms-form-field>
+                </div>
+              </div>
+            </form>
+          }
+
+          <!-- TAB 4: ANIMATION & RESPONSIVE -->
+          @if (drawerTab() === 'motion') {
+            <form [formGroup]="motionForm" class="form-section-stack" novalidate>
+              <div class="style-card-group">
+                <h4><app-cms-icon name="sparkles" [size]="15" /> Animation Configuration</h4>
+                <div class="two-col">
+                  <app-cms-form-field label="Entrance Animation" [control]="motionForm.controls.entranceAnimation">
+                    <select class="cms-select" formControlName="entranceAnimation">
+                      <option value="none">None</option>
+                      <option value="fade-up">Fade Up</option>
+                      <option value="fade-down">Fade Down</option>
+                      <option value="fade-left">Fade Left</option>
+                      <option value="fade-right">Fade Right</option>
+                      <option value="zoom-in">Zoom In</option>
+                      <option value="slide-up">Slide Up</option>
+                    </select>
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Hover Effect" [control]="motionForm.controls.hoverAnimation">
+                    <select class="cms-select" formControlName="hoverAnimation">
+                      <option value="none">None</option>
+                      <option value="lift">Lift</option>
+                      <option value="scale">Subtle Scale</option>
+                      <option value="glow">Soft Glow</option>
+                    </select>
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Duration (ms)" [control]="motionForm.controls.durationMs" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="number" min="100" max="3000" step="50" formControlName="durationMs" />
+                  </app-cms-form-field>
+                  <app-cms-form-field label="Delay (ms)" [control]="motionForm.controls.delayMs" [submitted]="drawerSubmitted()">
+                    <input class="cms-input" type="number" min="0" max="2000" step="50" formControlName="delayMs" />
+                  </app-cms-form-field>
+                </div>
+              </div>
+
+              <div class="style-card-group">
+                <h4><app-cms-icon name="desktop" [size]="15" /> Responsive Breakpoint Configuration</h4>
+                <div class="resp-grid">
+                  <div class="resp-card">
+                    <div class="resp-card-head"><app-cms-icon name="desktop" [size]="15" /> Desktop</div>
+                    <app-cms-form-field label="Grid Columns" [control]="motionForm.controls.desktopColumns" [submitted]="drawerSubmitted()">
+                      <input class="cms-input" type="number" min="1" max="6" formControlName="desktopColumns" />
+                    </app-cms-form-field>
+                    <app-cms-form-field label="Padding Scale" [control]="motionForm.controls.desktopPaddingScale" [submitted]="drawerSubmitted()">
+                      <input class="cms-input" type="number" step="0.05" min="0.4" max="2" formControlName="desktopPaddingScale" />
+                    </app-cms-form-field>
+                    <label class="toggle-row-box">
+                      <input type="checkbox" formControlName="desktopHidden" />
+                      <span>Hide on Desktop</span>
+                    </label>
+                  </div>
+
+                  <div class="resp-card">
+                    <div class="resp-card-head"><app-cms-icon name="tablet" [size]="15" /> Tablet</div>
+                    <app-cms-form-field label="Grid Columns" [control]="motionForm.controls.tabletColumns" [submitted]="drawerSubmitted()">
+                      <input class="cms-input" type="number" min="1" max="4" formControlName="tabletColumns" />
+                    </app-cms-form-field>
+                    <app-cms-form-field label="Padding Scale" [control]="motionForm.controls.tabletPaddingScale" [submitted]="drawerSubmitted()">
+                      <input class="cms-input" type="number" step="0.05" min="0.4" max="2" formControlName="tabletPaddingScale" />
+                    </app-cms-form-field>
+                    <label class="toggle-row-box">
+                      <input type="checkbox" formControlName="tabletHidden" />
+                      <span>Hide on Tablet</span>
+                    </label>
+                  </div>
+
+                  <div class="resp-card">
+                    <div class="resp-card-head"><app-cms-icon name="mobile" [size]="15" /> Mobile</div>
+                    <app-cms-form-field label="Grid Columns" [control]="motionForm.controls.mobileColumns" [submitted]="drawerSubmitted()">
+                      <input class="cms-input" type="number" min="1" max="2" formControlName="mobileColumns" />
+                    </app-cms-form-field>
+                    <app-cms-form-field label="Padding Scale" [control]="motionForm.controls.mobilePaddingScale" [submitted]="drawerSubmitted()">
+                      <input class="cms-input" type="number" step="0.05" min="0.4" max="2" formControlName="mobilePaddingScale" />
+                    </app-cms-form-field>
+                    <label class="toggle-row-box">
+                      <input type="checkbox" formControlName="mobileHidden" />
+                      <span>Hide on Mobile</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </form>
+          }
+
+          <!-- TAB 5: LIVE PREVIEW INSIDE DRAWER -->
+          @if (drawerTab() === 'preview') {
+            <div class="drawer-preview-pane">
+              <div class="preview-toolbar">
+                <div class="viewport-switcher">
+                  <button type="button" [class.active]="drawerPreviewViewport() === 'desktop'" (click)="drawerPreviewViewport.set('desktop')">
+                    <app-cms-icon name="desktop" [size]="14" /> Desktop
+                  </button>
+                  <button type="button" [class.active]="drawerPreviewViewport() === 'tablet'" (click)="drawerPreviewViewport.set('tablet')">
+                    <app-cms-icon name="tablet" [size]="14" /> Tablet
+                  </button>
+                  <button type="button" [class.active]="drawerPreviewViewport() === 'mobile'" (click)="drawerPreviewViewport.set('mobile')">
+                    <app-cms-icon name="mobile" [size]="14" /> Mobile
+                  </button>
+                </div>
+
+                <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="replayDrawerAnimation()">
+                  <app-cms-icon name="sparkles" [size]="14" /> Replay Animation
+                </button>
+              </div>
+
+              <div class="preview-stage">
+                <div class="preview-device-frame" [ngClass]="'vp-' + drawerPreviewViewport()">
+                  @for (k of [drawerPreviewAnimKey()]; track k) {
+                    <app-dynamic-section-host
+                      [section]="drawerLiveSection()"
+                      [viewport]="drawerPreviewViewport()"
+                      [previewMode]="true" />
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Sticky Footer -->
+      <footer class="drawer-foot">
+        <button type="button" class="cms-btn cms-btn-secondary" (click)="closeDrawer()" [disabled]="saving()">
+          Cancel
+        </button>
+        <div class="drawer-foot-right">
+          @if (drawerTab() !== 'preview') {
+            <button type="button" class="cms-btn cms-btn-secondary" (click)="drawerTab.set('preview')">
+              <app-cms-icon name="eye" [size]="14" /> Preview
+            </button>
+          }
+          <button type="button" class="cms-btn cms-btn-primary" (click)="saveTemplate()" [disabled]="saving() || drawerLoading()">
+            <app-cms-icon name="save" [size]="15" />
+            <span>{{ saving() ? 'Saving...' : (editingTemplateId() ? 'Update Template' : 'Create Template') }}</span>
+          </button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+}
+
+<!-- =======================================================================
+     FULL TEMPLATE PREVIEW MODAL (Desktop / Tablet / Mobile)
+     ======================================================================= -->
+@if (previewModalOpen() && previewTemplate(); as tpl) {
+  <div class="cms-modal-root preview-backdrop" (click)="closePreviewModal()">
+    <div class="preview-modal-card" role="dialog" aria-modal="true" aria-labelledby="tpl-preview-title" (click)="$event.stopPropagation()">
+      <header class="preview-modal-head">
+        <div class="pm-title-wrap">
+          <div class="pm-badges">
+            <span class="cms-badge is-primary">{{ getSectionTypeLabel(tpl.sectionTypeKey) }}</span>
+            <span class="cms-badge">{{ tpl.category }}</span>
+            <span class="cms-badge" [class.is-success]="tpl.isActive !== false" [class.is-warning]="tpl.isActive === false">
+              {{ tpl.isActive !== false ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          <h3 id="tpl-preview-title">{{ tpl.name }}</h3>
+        </div>
+
+        <div class="pm-controls">
+          <div class="viewport-switcher">
+            <button type="button" [class.active]="previewViewport() === 'desktop'" (click)="previewViewport.set('desktop')">
+              <app-cms-icon name="desktop" [size]="15" /> <span>Desktop</span>
+            </button>
+            <button type="button" [class.active]="previewViewport() === 'tablet'" (click)="previewViewport.set('tablet')">
+              <app-cms-icon name="tablet" [size]="15" /> <span>Tablet</span>
+            </button>
+            <button type="button" [class.active]="previewViewport() === 'mobile'" (click)="previewViewport.set('mobile')">
+              <app-cms-icon name="mobile" [size]="15" /> <span>Mobile</span>
+            </button>
+          </div>
+
+          <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="replayPreviewAnimation()">
+            <app-cms-icon name="sparkles" [size]="14" /> Replay
+          </button>
+          <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" (click)="editFromPreview()">
+            <app-cms-icon name="edit" [size]="14" /> Edit
+          </button>
+          <button type="button" class="close-btn" (click)="closePreviewModal()" aria-label="Close preview">
+            <app-cms-icon name="close" [size]="18" />
+          </button>
+        </div>
+      </header>
+
+      <div class="preview-modal-stage">
+        @if (previewModalSection(); as sec) {
+          <div class="preview-device-frame" [ngClass]="'vp-' + previewViewport()">
+            <div class="device-chrome">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="vp-label">
+                {{ previewViewport() === 'desktop' ? 'Desktop · 100%' : previewViewport() === 'tablet' ? 'Tablet · 768px' : 'Mobile · 390px' }}
+              </span>
+            </div>
+            @for (k of [previewAnimKey()]; track k) {
+              <app-dynamic-section-host
+                [section]="sec"
+                [viewport]="previewViewport()"
+                [previewMode]="true" />
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Media Library Picker Modal -->
+@if (mediaPicker(); as picker) {
+  <app-media-picker-modal
+    [initialType]="picker.mediaType"
+    (selected)="onMediaSelected($event)"
+    (closed)="mediaPicker.set(null)" />
+}
+
+<!-- Delete Confirmation Modal -->
+<app-cms-confirm-modal
+  [open]="!!deleteTarget()"
+  [title]="deleteTarget() ? 'Delete Template: ' + deleteTarget()!.name : 'Delete Template'"
+  message="Are you sure you want to delete this template?"
+  cancelText="Cancel"
+  confirmText="Yes, Delete"
+  icon="trash"
+  tone="danger"
+  [busy]="deleting()"
+  (cancelled)="deleteTarget.set(null)"
+  (confirmed)="confirmDelete()" />

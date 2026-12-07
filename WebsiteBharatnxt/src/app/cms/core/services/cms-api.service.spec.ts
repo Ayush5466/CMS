@@ -61,4 +61,33 @@ describe('CmsApiService', () => {
       data: { slug: 'my-page', normalizedSlug: 'my-page', isAvailable: true }
     });
   });
+
+  it('should fetch, create, and update section templates via section-templates endpoints', () => {
+    service.getTemplateById('tpl-1').subscribe((res) => {
+      expect(res.data.id).toBe('tpl-1');
+    });
+    const getReq = httpMock.expectOne('/api/cms/section-templates/tpl-1');
+    expect(getReq.request.method).toBe('GET');
+    getReq.flush({ success: true, message: 'OK', statusCode: 200, timestamp: '', errors: [], data: { id: 'tpl-1' } });
+
+    const payload = {
+      sectionTypeKey: 'hero',
+      name: 'Hero V1',
+      category: 'Hero',
+      contentJson: '{}',
+      styleJson: '{}',
+      animationJson: '{}',
+      responsiveJson: '{}',
+      isActive: true
+    };
+    service.createTemplate(payload).subscribe();
+    const postReq = httpMock.expectOne('/api/cms/section-templates');
+    expect(postReq.request.method).toBe('POST');
+    postReq.flush({ success: true, message: 'Created', statusCode: 201, timestamp: '', errors: [], data: { id: 'tpl-2' } });
+
+    service.updateTemplate('tpl-1', payload).subscribe();
+    const putReq = httpMock.expectOne('/api/cms/section-templates/tpl-1');
+    expect(putReq.request.method).toBe('PUT');
+    putReq.flush({ success: true, message: 'Updated', statusCode: 200, timestamp: '', errors: [], data: { id: 'tpl-1' } });
+  });
 });

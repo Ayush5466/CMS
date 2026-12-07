@@ -27,14 +27,16 @@ public class SectionTemplateService : ISectionTemplateService
     public async Task<IReadOnlyList<SectionTemplateDto>> GetTemplatesAsync(string? sectionType = null, string? category = null, CancellationToken cancellationToken = default)
     {
         var templates = await _unitOfWork.SectionTemplates.GetBySectionTypeAsync(sectionType, category, cancellationToken);
-        return templates.Select(t => t.ToDto()).ToList();
+        var usageCounts = await _unitOfWork.SectionTemplates.GetUsageCountsAsync(cancellationToken);
+        return templates.Select(t => t.ToDto(usageCounts.GetValueOrDefault(t.Id, 0))).ToList();
     }
 
     public async Task<SectionTemplateDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var template = await _unitOfWork.SectionTemplates.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundException("SectionTemplate", id);
-        return template.ToDto();
+        var usageCount = await _unitOfWork.SectionTemplates.GetUsageCountAsync(id, cancellationToken);
+        return template.ToDto(usageCount);
     }
 
     public async Task<SectionTemplateDto> CreateAsync(CreateSectionTemplateRequest request, CancellationToken cancellationToken = default)
@@ -56,12 +58,42 @@ public class SectionTemplateService : ISectionTemplateService
             AnimationJson = JsonHelper.NormalizeJsonObject(request.AnimationJson),
             ResponsiveJson = JsonHelper.NormalizeJsonObject(request.ResponsiveJson),
             IsSystemTemplate = false,
+            IsActive = request.IsActive,
             CreatedBy = _currentUser.Username
         };
 
         await _unitOfWork.SectionTemplates.AddAsync(template, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return template.ToDto();
+        return template.ToDto(0);
+    }
+
+    public async Task<SectionTemplateDto> UpdateAsync(Guid id, UpdateSectionTemplateRequest request, CancellationToken cancellationToken = default)
+    {
+        var template = await _unitOfWork.SectionTemplates.GetByIdAsync(id, cancellationToken)
+            ?? throw new NotFoundException("SectionTemplate", id);
+
+        var typeKey = request.SectionTypeKey.Trim().ToLowerInvariant();
+        var sectionType = await _unitOfWork.SectionTypes.GetByTypeKeyAsync(typeKey, cancellationToken)
+            ?? throw new NotFoundException($"SectionType '{typeKey}' was not found.");
+
+        template.SectionTypeId = sectionType.Id;
+        template.SectionTypeKey = sectionType.TypeKey;
+        template.Name = request.Name.Trim();
+        template.Description = request.Description?.Trim();
+        template.Category = request.Category.Trim();
+        template.ThumbnailUrl = string.IsNullOrWhiteSpace(request.ThumbnailUrl) ? null : request.ThumbnailUrl.Trim();
+        template.ContentJson = _sanitizer.SanitizeJsonRichTextFields(JsonHelper.NormalizeJsonObject(request.ContentJson));
+        template.StyleJson = JsonHelper.NormalizeJsonObject(request.StyleJson);
+        template.AnimationJson = JsonHelper.NormalizeJsonObject(request.AnimationJson);
+        template.ResponsiveJson = JsonHelper.NormalizeJsonObject(request.ResponsiveJson);
+        template.IsActive = request.IsActive;
+        template.UpdatedBy = _currentUser.Username;
+
+        _unitOfWork.SectionTemplates.Update(template);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var usageCount = await _unitOfWork.SectionTemplates.GetUsageCountAsync(id, cancellationToken);
+        return template.ToDto(usageCount);
     }
 
     public async Task<SectionTemplateDto> SaveFromSectionAsync(SaveSectionAsTemplateRequest request, CancellationToken cancellationToken = default)

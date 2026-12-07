@@ -121,7 +121,29 @@ public class CreateSectionTemplateRequestValidator : AbstractValidator<CreateSec
     {
         RuleFor(x => x.SectionTypeKey).NotEmpty().MaximumLength(60);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
+        RuleFor(x => x.Description).MaximumLength(500);
         RuleFor(x => x.Category).NotEmpty().MaximumLength(80);
+        RuleFor(x => x.ThumbnailUrl).MaximumLength(500);
+        RuleFor(x => x.ContentJson).Must(JsonHelper.IsValidJsonObject)
+            .WithMessage("ContentJson must be a valid JSON object.");
+        RuleFor(x => x.StyleJson).Must(JsonHelper.IsValidJsonObject)
+            .WithMessage("StyleJson must be a valid JSON object.");
+        RuleFor(x => x.AnimationJson).Must(JsonHelper.IsValidJsonObject)
+            .WithMessage("AnimationJson must be a valid JSON object.");
+        RuleFor(x => x.ResponsiveJson).Must(JsonHelper.IsValidJsonObject)
+            .WithMessage("ResponsiveJson must be a valid JSON object.");
+    }
+}
+
+public class UpdateSectionTemplateRequestValidator : AbstractValidator<UpdateSectionTemplateRequest>
+{
+    public UpdateSectionTemplateRequestValidator()
+    {
+        RuleFor(x => x.SectionTypeKey).NotEmpty().MaximumLength(60);
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
+        RuleFor(x => x.Description).MaximumLength(500);
+        RuleFor(x => x.Category).NotEmpty().MaximumLength(80);
+        RuleFor(x => x.ThumbnailUrl).MaximumLength(500);
         RuleFor(x => x.ContentJson).Must(JsonHelper.IsValidJsonObject)
             .WithMessage("ContentJson must be a valid JSON object.");
         RuleFor(x => x.StyleJson).Must(JsonHelper.IsValidJsonObject)

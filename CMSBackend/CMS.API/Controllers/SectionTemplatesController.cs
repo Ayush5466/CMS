@@ -15,15 +15,18 @@ public class SectionTemplatesController : CmsBaseController
 {
     private readonly ISectionTemplateService _templateService;
     private readonly IValidator<CreateSectionTemplateRequest> _createValidator;
+    private readonly IValidator<UpdateSectionTemplateRequest> _updateValidator;
     private readonly IValidator<SaveSectionAsTemplateRequest> _saveFromSectionValidator;
 
     public SectionTemplatesController(
         ISectionTemplateService templateService,
         IValidator<CreateSectionTemplateRequest> createValidator,
+        IValidator<UpdateSectionTemplateRequest> updateValidator,
         IValidator<SaveSectionAsTemplateRequest> saveFromSectionValidator)
     {
         _templateService = templateService;
         _createValidator = createValidator;
+        _updateValidator = updateValidator;
         _saveFromSectionValidator = saveFromSectionValidator;
     }
 
@@ -50,6 +53,15 @@ public class SectionTemplatesController : CmsBaseController
         await ValidateAsync(_createValidator, request, cancellationToken);
         var template = await _templateService.CreateAsync(request, cancellationToken);
         return CreatedResponse(template, "Section template created successfully.");
+    }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(ApiResponse<SectionTemplateDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateSectionTemplateRequest request, CancellationToken cancellationToken)
+    {
+        await ValidateAsync(_updateValidator, request, cancellationToken);
+        var template = await _templateService.UpdateAsync(id, request, cancellationToken);
+        return OkResponse(template, "Section template updated successfully.");
     }
 
     [HttpPost("save-from-section")]

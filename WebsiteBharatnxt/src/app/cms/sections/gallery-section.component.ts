@@ -22,8 +22,11 @@ import { resolveGridColumns } from '../core/utils/section-style.util';
 
       <div class="gallery-grid" [style.grid-template-columns]="'repeat(' + cols() + ', minmax(0, 1fr))'">
         @for (img of images(); track img.url) {
-          <figure class="gallery-item">
-            <img [src]="img.url" [alt]="img.alt || img.caption || 'Gallery image'" />
+          <figure class="gallery-item" [ngClass]="'hover-' + (content()['hoverEffect'] || 'zoom')">
+            <img
+              [src]="img.url"
+              [alt]="img.alt || img.caption || 'Gallery image'"
+              [style.aspect-ratio]="content()['aspectRatio'] || '16 / 10'" />
             @if (img.caption) {
               <figcaption>{{ img.caption }}</figcaption>
             }
@@ -46,8 +49,13 @@ import { resolveGridColumns } from '../core/utils/section-style.util';
       min-width: 0; margin: 0; border-radius: 14px; overflow: hidden; background: #fff;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
     }
-    .gallery-item img { width: 100%; aspect-ratio: 16 / 10; height: auto; max-height: 240px; object-fit: cover; display: block; transition: transform 0.35s ease; }
-    .gallery-item:hover img { transform: scale(1.04); }
+    .gallery-item img { width: 100%; aspect-ratio: 16 / 10; height: auto; max-height: 240px; object-fit: cover; display: block; transition: transform 0.35s ease, filter 0.35s ease; }
+    .gallery-item.hover-zoom:hover img { transform: scale(1.05); }
+    .gallery-item.hover-lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .gallery-item.hover-lift:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.14); }
+    .gallery-item.hover-grayscale img { filter: grayscale(70%); }
+    .gallery-item.hover-grayscale:hover img { filter: grayscale(0%); }
+    .gallery-item.hover-none:hover img { transform: none; }
     .gallery-item figcaption { padding: 12px 16px; font-size: 0.9rem; font-weight: 500; color: #334155; }
   `]
 })

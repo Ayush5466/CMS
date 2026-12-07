@@ -27,6 +27,8 @@ public interface ISectionTypeRepository : IGenericRepository<CmsSectionType>
 public interface ISectionTemplateRepository : IGenericRepository<CmsSectionTemplate>
 {
     Task<IReadOnlyList<CmsSectionTemplate>> GetBySectionTypeAsync(string? sectionTypeKey = null, string? category = null, CancellationToken cancellationToken = default);
+    Task<Dictionary<Guid, int>> GetUsageCountsAsync(CancellationToken cancellationToken = default);
+    Task<int> GetUsageCountAsync(Guid templateId, CancellationToken cancellationToken = default);
 }
 
 public interface IMediaRepository : IGenericRepository<CmsMedia>

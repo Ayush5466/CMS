@@ -51,6 +51,7 @@ public interface ISectionTemplateService
     Task<IReadOnlyList<SectionTemplateDto>> GetTemplatesAsync(string? sectionType = null, string? category = null, CancellationToken cancellationToken = default);
     Task<SectionTemplateDto> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<SectionTemplateDto> CreateAsync(CreateSectionTemplateRequest request, CancellationToken cancellationToken = default);
+    Task<SectionTemplateDto> UpdateAsync(Guid id, UpdateSectionTemplateRequest request, CancellationToken cancellationToken = default);
     Task<SectionTemplateDto> SaveFromSectionAsync(SaveSectionAsTemplateRequest request, CancellationToken cancellationToken = default);
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 }
