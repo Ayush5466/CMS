@@ -126,6 +126,19 @@ public class SectionTemplateRepository : GenericRepository<CmsSectionTemplate>, 
 
         return await query.OrderByDescending(t => t.IsSystemTemplate).ThenBy(t => t.Name).ToListAsync(cancellationToken);
     }
+
+    public async Task<Dictionary<Guid, int>> GetUsageCountsAsync(CancellationToken cancellationToken = default)
+    {
+        return await Context.CmsSections
+            .AsNoTracking()
+            .Where(s => s.TemplateId != null)
+            .GroupBy(s => s.TemplateId!.Value)
+            .Select(g => new { TemplateId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.TemplateId, x => x.Count, cancellationToken);
+    }
+
+    public async Task<int> GetUsageCountAsync(Guid templateId, CancellationToken cancellationToken = default)
+        => await Context.CmsSections.AsNoTracking().CountAsync(s => s.TemplateId == templateId, cancellationToken);
 }
 
 public class MediaRepository : GenericRepository<CmsMedia>, IMediaRepository

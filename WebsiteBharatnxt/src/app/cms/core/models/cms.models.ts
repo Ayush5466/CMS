@@ -132,8 +132,26 @@ export interface SectionTemplateDto {
   animationJson: string;
   responsiveJson: string;
   isSystemTemplate: boolean;
+  isActive: boolean;
   createdAt: string;
+  updatedAt?: string;
+  usageCount?: number;
 }
+
+export interface CreateSectionTemplateRequest {
+  sectionTypeKey: string;
+  name: string;
+  description?: string;
+  category: string;
+  thumbnailUrl?: string;
+  contentJson: string;
+  styleJson: string;
+  animationJson: string;
+  responsiveJson: string;
+  isActive: boolean;
+}
+
+export type UpdateSectionTemplateRequest = CreateSectionTemplateRequest;
 
 export interface PageSummaryDto {
   id: string;

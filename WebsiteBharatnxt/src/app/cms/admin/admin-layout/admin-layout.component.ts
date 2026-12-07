@@ -1270,16 +1270,12 @@ interface QuickSearchEntry {
       background: transparent;
       color: var(--cms-text);
       font-size: 0.83rem;
-      width: 195px;
+      width: 200px;
       outline: none;
 
       &::placeholder {
         color: var(--cms-text-muted);
       }
-    }
-
-    .mobile-search-btn {
-      display: none;
     }
 
     .show-sm-only {
@@ -1314,6 +1310,10 @@ interface QuickSearchEntry {
         outline: 2px solid var(--cms-primary);
         outline-offset: 2px;
       }
+    }
+
+    .icon-btn.mobile-search-btn {
+      display: none;
     }
 
     .notif-dot {
@@ -1387,7 +1387,7 @@ interface QuickSearchEntry {
     .profile-meta {
       text-align: left;
       line-height: 1.18;
-      max-width: 150px;
+      max-width: 185px;
 
       strong {
         display: block;
@@ -1761,7 +1761,7 @@ interface QuickSearchEntry {
         }
       }
 
-      .mobile-search-btn {
+      .icon-btn.mobile-search-btn {
         display: grid;
       }
 

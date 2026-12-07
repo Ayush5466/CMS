@@ -117,7 +117,7 @@ public static class CmsMappers
             .ToList()
     };
 
-    public static SectionTemplateDto ToDto(this CmsSectionTemplate entity) => new()
+    public static SectionTemplateDto ToDto(this CmsSectionTemplate entity, int usageCount = 0) => new()
     {
         Id = entity.Id,
         SectionTypeId = entity.SectionTypeId,
@@ -131,7 +131,10 @@ public static class CmsMappers
         AnimationJson = entity.AnimationJson,
         ResponsiveJson = entity.ResponsiveJson,
         IsSystemTemplate = entity.IsSystemTemplate,
-        CreatedAt = entity.CreatedAt
+        IsActive = entity.IsActive,
+        CreatedAt = entity.CreatedAt,
+        UpdatedAt = entity.UpdatedAt,
+        UsageCount = usageCount
     };
 
     public static MediaDto ToDto(this CmsMedia entity, bool isInUse = false) => new()

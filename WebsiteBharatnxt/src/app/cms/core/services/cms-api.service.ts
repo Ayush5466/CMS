@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   ApiResponse,
+  CreateSectionTemplateRequest,
   DashboardSummaryDto,
   GlobalSettingDto,
   MediaDto,
@@ -22,7 +23,8 @@ import {
   PublicSiteBootstrapDto,
   SectionDto,
   SectionTemplateDto,
-  SectionTypeDto
+  SectionTypeDto,
+  UpdateSectionTemplateRequest
 } from '../models/cms.models';
 
 @Injectable({ providedIn: 'root' })
@@ -159,6 +161,18 @@ export class CmsApiService {
     if (sectionType) params = params.set('sectionType', sectionType);
     if (category) params = params.set('category', category);
     return this.http.get<ApiResponse<SectionTemplateDto[]>>(`${this.baseUrl}/section-templates`, { params });
+  }
+
+  getTemplateById(id: string): Observable<ApiResponse<SectionTemplateDto>> {
+    return this.http.get<ApiResponse<SectionTemplateDto>>(`${this.baseUrl}/section-templates/${id}`);
+  }
+
+  createTemplate(payload: CreateSectionTemplateRequest): Observable<ApiResponse<SectionTemplateDto>> {
+    return this.http.post<ApiResponse<SectionTemplateDto>>(`${this.baseUrl}/section-templates`, payload);
+  }
+
+  updateTemplate(id: string, payload: UpdateSectionTemplateRequest): Observable<ApiResponse<SectionTemplateDto>> {
+    return this.http.put<ApiResponse<SectionTemplateDto>>(`${this.baseUrl}/section-templates/${id}`, payload);
   }
 
   saveSectionAsTemplate(payload: { sectionId: string; name: string; description?: string; category: string }): Observable<ApiResponse<SectionTemplateDto>> {

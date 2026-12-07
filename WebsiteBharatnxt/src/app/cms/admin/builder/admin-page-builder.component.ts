@@ -221,6 +221,7 @@ export class AdminPageBuilderComponent implements OnInit, OnDestroy {
     const q = this.templateSearch().trim().toLowerCase();
     const cat = this.selectedCategory();
     return this.templates().filter((t) => {
+      if (t.isActive === false) return false;
       const catMatch = cat === 'All' || t.category === cat;
       const textMatch =
         !q ||
