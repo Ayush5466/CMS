@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Bharat NXT Wave — Dynamic CMS Website Builder (Angular 19 + ASP.NET Core .NET 8)
 
 ## Architecture Overview
@@ -81,3 +82,7 @@ dotnet test
 cd WebsiteBharatnxt
 npx ng test --watch=false --browsers=ChromeHeadless --include="src/app/cms/**/*.spec.ts"
 ```
+=======
+# CMS
+Website BharatNXTWave
+>>>>>>> 1d06a66662f2ca762cb2dc628155d3811e184308
