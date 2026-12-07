@@ -1,0 +1,438 @@
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+/>
+
+<div class="startup-container" *ngIf="isVisible" @pageLoad>
+  <!-- Hero Section with Background Image -->
+  <section class="hero-section" data-section="hero">
+    <div
+      class="hero-background"
+      [style.backgroundImage]="'url(' + heroData.backgroundImage + ')'"
+      [style.transform]="'translateY(' + scrollPosition * 0.5 + 'px)'"
+    ></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-particles"></div>
+
+    <div class="container">
+      <div class="hero-content">
+        <div class="badge-wrapper" @fadeInDown>
+          <span class="badge interactive-badge">
+            <i class="bi bi-rocket-takeoff"></i>
+            Startup India Initiative
+          </span>
+        </div>
+
+        <!-- Bubble Burst Container -->
+        <div class="bubble-burst-container" *ngIf="bubbles.length > 0">
+          <div
+            *ngFor="let bubble of bubbles"
+            class="bubble"
+            [style.left.px]="bubble.x"
+            [style.top.px]="bubble.y"
+            [style.width.px]="bubble.size"
+            [style.height.px]="bubble.size"
+            [style.background]="bubble.color"
+            [style.--tx.px]="bubble.tx"
+            [style.--ty.px]="bubble.ty"
+            [style.animation-delay]="bubble.delay + 's'"
+          ></div>
+        </div>
+
+        <!-- Welcome Popup -->
+        <div class="welcome-popup-overlay" *ngIf="showWelcomePopup" (click)="closeWelcomePopup()">
+          <div class="welcome-popup-card" [@popupAnimation] (click)="$event.stopPropagation()">
+            <div class="popup-glow-bg"></div>
+            <div class="popup-particles">
+              <span
+                *ngFor="let particle of popupParticles"
+                class="mini-particle"
+                [style.left.%]="particle.x"
+                [style.top.%]="particle.y"
+                [style.animation-delay]="particle.delay + 's'"
+                [style.background]="particle.color"
+              ></span>
+            </div>
+
+            <div class="popup-content">
+              <div class="welcome-icon-wrapper">
+                <div class="welcome-icon">
+                  <i class="bi bi-rocket-takeoff-fill"></i>
+                </div>
+                <div class="icon-ring"></div>
+                <div class="icon-ring ring-2"></div>
+              </div>
+
+              <div class="welcome-text-group">
+                <span class="welcome-small-text">✨ Welcome To ✨</span>
+                <h1 class="welcome-main-title">
+                  <span class="gradient-text">BharatNXT</span>
+                  <span class="white-text">Wave</span>
+                </h1>
+                <p class="welcome-subtitle">
+                  Empowering Startups with Premium Certification Solutions
+                </p>
+              </div>
+
+              <div class="welcome-features">
+                <div
+                  class="feature-chip"
+                  *ngFor="let feature of welcomeFeatures; let i = index"
+                  [style.animation-delay]="(i * 0.1 + 0.5) + 's'"
+                >
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>{{ feature }}</span>
+                </div>
+              </div>
+
+              <button class="welcome-cta-btn" (click)="closeWelcomePopup()">
+                <span>Let's Explore</span>
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+
+            <button class="popup-close-btn" (click)="closeWelcomePopup()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <h1 class="hero-title" @zoomIn>{{ heroData.title }}</h1>
+        <p class="hero-subtitle" @fadeInUp>{{ heroData.subtitle }}</p>
+        <div class="hero-buttons" @fadeInUp>
+          <button class="cta-button primary">
+            <span>{{ heroData.buttonText }}</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+          <button class="cta-button secondary">
+            <i class="bi bi-play-circle"></i>
+            <span>Watch Video</span>
+          </button>
+        </div>
+
+        <div class="hero-stats" @fadeInUp>
+          <div class="stat-item">
+            <span class="stat-number">10 Yrs</span>
+            <span class="stat-label">Eligibility Age</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number">₹100 Cr</span>
+            <span class="stat-label">Max Turnover</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number">80%</span>
+            <span class="stat-label">Patent Rebate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-indicator" *ngIf="scrolledSections['hero']" @fadeInUp>
+      <span>Scroll Down</span>
+      <i class="bi bi-chevron-double-down"></i>
+    </div>
+  </section>
+
+  <!-- About the Service Section -->
+  <section class="about-section" data-section="about">
+    <div class="container">
+      <div class="about-wrapper">
+        <div class="about-image" *ngIf="scrolledSections['about']" @slideInLeft>
+          <img
+            [src]="aboutService.image"
+            alt="About Start-Up India Certificate"
+            class="about-img"
+          />
+          <div class="image-decoration"></div>
+          <div class="floating-card">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>Trusted by 5000+ Startups</span>
+          </div>
+        </div>
+        <div class="about-content" *ngIf="scrolledSections['about']" @slideInRight>
+          <span class="section-badge">
+            <i class="bi bi-info-circle"></i>
+            About the Service
+          </span>
+          <h2 class="section-title">{{ aboutService.title }}</h2>
+          <p class="section-description">{{ aboutService.description }}</p>
+          <ul class="feature-list" @listStagger>
+            <li
+              *ngFor="let item of whyChooseSection; let i = index"
+              class="feature-item"
+              @fadeInLeft
+              [style.animation-delay]="i * 100 + 'ms'"
+            >
+              <div class="feature-icon-wrapper">
+                <i class="bi {{ item.icon }}"></i>
+              </div>
+              <div class="feature-text">
+                <h4>{{ item.title }}</h4>
+                <p>{{ item.description }}</p>
+              </div>
+            </li>
+          </ul>
+          <button class="cta-button primary">
+            <span>{{ aboutService.buttonText }}</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Get Start-Up India Certificate Section -->
+  <section class="why-choose-section" data-section="whyChoose">
+    <div class="container">
+      <div class="section-header" *ngIf="scrolledSections['hero']" @fadeInUp>
+        <span class="section-badge" (click)="triggerWelcomeExperience($event)">
+          <i class="bi bi-star-fill"></i>
+          Benefits
+        </span>
+        <h2 class="section-title">Why Get a Start-Up India Certificate?</h2>
+        <p class="section-subtitle">
+          Unlock a world of opportunities and government support for your startup journey
+        </p>
+      </div>
+
+      <div class="features-grid" *ngIf="scrolledSections['whyChoose']" @cardStagger>
+        <div
+          *ngFor="let feature of whyChooseSection; let i = index"
+          class="feature-card"
+          @fadeInUp
+          [style.animation-delay]="i * 150 + 'ms'"
+        >
+          <div class="feature-number">0{{ i + 1 }}</div>
+          <h3 class="feature-title">{{ feature.title }}</h3>
+          <p class="feature-description">{{ feature.description }}</p>
+          <div class="card-glow-effect"></div>
+          <div class="card-border-animation"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eligibility & Process Section -->
+  <section class="eligibility-section" data-section="eligibility">
+    <div class="container">
+      <div class="split-layout">
+        <!-- Eligibility Criteria -->
+        <div class="eligibility-content" *ngIf="scrolledSections['eligibility']" @slideInLeft>
+          <span class="section-badge">
+            <i class="bi bi-list-check"></i>
+            Requirements
+          </span>
+          <h2 class="section-title">Eligibility Criteria & Requirements</h2>
+          <p class="section-subtitle">
+            To get recognized under Start-Up India, your business must meet the following criteria:
+          </p>
+          <ul class="requirements-list" @listStagger>
+            <li
+              *ngFor="let item of eligibilityCriteria; let i = index"
+              class="requirement-item"
+              @fadeInLeft
+              [style.animation-delay]="i * 120 + 'ms'"
+            >
+              <div class="check-icon-wrapper">
+                <div class="check-icon">
+                  <i class="bi bi-check-lg"></i>
+                </div>
+                <div class="check-icon-ring"></div>
+              </div>
+              <div class="requirement-content">
+                <span class="requirement-text">{{ item }}</span>
+              </div>
+              <div class="requirement-hover-effect"></div>
+            </li>
+          </ul>
+
+          <!-- Documents Required -->
+          <div class="documents-section" style="margin-top: 3rem;">
+            <span class="section-badge">
+              <i class="bi bi-file-earmark-text"></i>
+              Documents
+            </span>
+            <h2 class="section-title">Documents Required</h2>
+            <p class="section-subtitle">
+              Essential documents needed for Start-Up India recognition:
+            </p>
+            <ul class="requirements-list" @listStagger>
+              <li
+                *ngFor="let doc of documentsRequired; let i = index"
+                class="requirement-item"
+                @fadeInLeft
+                [style.animation-delay]="i * 120 + 'ms'"
+              >
+                <div class="check-icon-wrapper">
+                  <div class="check-icon">
+                    <i class="bi bi-file-earmark-check"></i>
+                  </div>
+                  <div class="check-icon-ring"></div>
+                </div>
+                <div class="requirement-content">
+                  <span class="requirement-text">{{ doc }}</span>
+                </div>
+                <div class="requirement-hover-effect"></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Registration Process -->
+        <div class="process-content" *ngIf="scrolledSections['eligibility']" @slideInRight>
+          <span class="section-badge">
+            <i class="bi bi-diagram-3"></i>
+            Process
+          </span>
+          <h2 class="section-title">Registration Process</h2>
+          <p class="section-subtitle">
+            Simple and straightforward recognition process in just 5 steps
+          </p>
+          <div class="process-timeline" @cardStagger>
+            <div
+              *ngFor="let step of registrationProcess; let i = index; let last = last"
+              class="process-step"
+              @fadeInUp
+              [class.last]="last"
+              [style.animation-delay]="i * 150 + 'ms'"
+            >
+              <div class="step-number-wrapper">
+                <div class="step-number">{{ step.number }}</div>
+                <div class="step-number-glow"></div>
+              </div>
+              <div class="step-content">
+                <h3 class="step-title">{{ step.title }}</h3>
+                <p class="step-description">{{ step.description }}</p>
+              </div>
+              <div class="step-connector" *ngIf="!last">
+                <div class="connector-line"></div>
+                <div class="connector-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose BharatNXT Wave -->
+  <section class="why-us-section" data-section="whyUs">
+    <div class="container">
+      <div class="section-header" *ngIf="scrolledSections['whyUs']" @fadeInUp>
+        <span class="section-badge">
+          <i class="bi bi-award"></i>
+          Our Services
+        </span>
+        <h2 class="section-title">Why Register with BharatNXT Wave?</h2>
+        <p class="section-subtitle centered">
+          At <strong>BharatNXT Wave</strong>, we simplify the Start-Up India registration process by providing expert assistance from documentation to final certification. We ensure complete compliance and timely submissions so your start-up can hit the ground running.
+        </p>
+      </div>
+
+      <div class="services-grid" *ngIf="scrolledSections['whyUs']" @cardStagger>
+        <div
+          *ngFor="let service of whyChooseUsServices; let i = index"
+          class="service-card"
+          @scaleIn
+          [style.animation-delay]="i * 150 + 'ms'"
+        >
+          <div class="service-icon-wrapper">
+            <div class="service-icon">
+              <i class="bi {{ service.icon }}"></i>
+            </div>
+            <div class="service-icon-bg"></div>
+          </div>
+          <h3 class="service-title">{{ service.title }}</h3>
+          <div class="service-border"></div>
+          <div class="service-hover-glow"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section" data-section="cta">
+    <div class="container">
+      <div class="cta-content" *ngIf="scrolledSections['cta']" @scaleIn>
+        <div class="cta-background-effect"></div>
+        <h2 class="cta-title" @fadeInUp>Ready to Get Your Start-Up India Certificate?</h2>
+        <p class="cta-subtitle" @fadeInUp>
+          Let our experts guide you through the entire recognition process
+        </p>
+        <div class="cta-buttons" @fadeInUp>
+          <button class="btn-primary">
+            <span>Get Started Now</span>
+            <i class="bi bi-arrow-right"></i>
+          </button>
+          <button class="btn-secondary">
+            <i class="bi bi-telephone-fill"></i>
+            <span>Talk to Expert</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Similar Services Marquee Slider -->
+  <section class="similar-services-section" data-section="similarServices">
+    <div class="container">
+      <div class="section-header" *ngIf="scrolledSections['similarServices']" @fadeInUp>
+        <span class="section-badge">
+          <i class="bi bi-grid-3x3-gap"></i>
+          Explore More
+        </span>
+        <h2 class="section-title">Similar Services</h2>
+        <p class="section-subtitle">
+          Certificates & Registrations More
+        </p>
+      </div>
+
+      <div
+        class="marquee-container"
+        *ngIf="scrolledSections['similarServices']"
+        @fadeInUp
+        (mouseenter)="onMarqueeMouseEnter()"
+        (mouseleave)="onMarqueeMouseLeave()"
+      >
+        <div class="marquee-fade marquee-fade-left"></div>
+        <div class="marquee-fade marquee-fade-right"></div>
+
+        <div class="marquee-wrapper">
+          <div
+            class="marquee-track"
+            [class.paused]="isMarqueePaused"
+            [style.animation-duration]="marqueeDuration + 's'"
+          >
+            <div *ngFor="let service of duplicatedServices; let i = index" class="marquee-card">
+              <div class="card-image-wrapper">
+                <img
+                  [src]="service.image"
+                  [alt]="service.title"
+                  class="card-image"
+                />
+                <div class="card-overlay">
+                  <div class="overlay-content">
+                    <h3 class="overlay-title">{{ service.title }}</h3>
+                    <span class="overlay-link">
+                      Explore Now
+                      <i class="bi bi-arrow-right"></i>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-info">
+                <h3 class="card-title">{{ service.title }}</h3>
+                <div class="card-arrow">
+                  <i class="bi bi-arrow-up-right"></i>
+                </div>
+              </div>
+              <div class="card-glow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

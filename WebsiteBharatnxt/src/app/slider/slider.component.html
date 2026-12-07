@@ -1,0 +1,32 @@
+<div class="slider-container" 
+     (mouseenter)="onMouseEnter()" 
+     (mouseleave)="onMouseLeave()">
+  
+  <h2 class="slider-title">
+    <span class="title-text">{{ title }}</span>
+    <div class="title-underline"></div>
+  </h2>
+  
+  <div class="marquee-wrapper">
+    <div class="marquee-track" [class.paused]="isPaused">
+      <!-- First set of items -->
+      <div class="slider-card" *ngFor="let item of duplicatedItems; let i = index">
+        <div class="card-image">
+          <img [src]="item.image" [alt]="item.title" />
+          <div class="image-overlay"></div>
+        </div>
+        <div class="card-content">
+          <h3 class="card-title">{{ item.title }}</h3>
+          <p class="card-description">{{ item.description }}</p>
+          <a class="card-button" *ngIf="item.link" [href]="item.link">
+            <span>Learn More</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>s

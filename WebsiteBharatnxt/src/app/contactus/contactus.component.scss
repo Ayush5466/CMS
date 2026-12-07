@@ -1,0 +1,382 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:host {
+    display: block;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #f8fafc;
+    min-height: 100vh;
+    padding: 2.5rem 1.5rem;
+    box-sizing: border-box;
+}
+
+.contact-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+/* --- Premium Banner Styling --- */
+.header-banner {
+    position: relative;
+    background: linear-gradient(135deg, #f0e7ff 0%, #e0e7ff 100%);
+    border-radius: 24px;
+    padding: 3.5rem 4rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.banner-content {
+    position: relative;
+    z-index: 2;
+    max-width: 55%;
+}
+
+.subtitle {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #6366f1;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+.header-banner h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #1e1b4b;
+    margin: 0 0 1rem 0;
+    letter-spacing: -0.03em;
+}
+
+.header-banner p {
+    font-size: 1.1rem;
+    color: #4f46e5;
+    line-height: 1.6;
+    margin: 0;
+    opacity: 0.85;
+}
+
+/* Smooth Background Blobs */
+.glow-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.6;
+    z-index: 1;
+    animation: pulseBlob 8s infinite alternate ease-in-out;
+}
+
+.blob-1 {
+    width: 250px;
+    height: 250px;
+    background: #ec4899;
+    top: -50px;
+    right: 30%;
+}
+
+.blob-2 {
+    width: 200px;
+    height: 200px;
+    background: #f97316;
+    bottom: -40px;
+    right: 45%;
+    animation-delay: 2s;
+}
+
+.banner-image-wrapper {
+    position: relative;
+    z-index: 2;
+    width: 320px;
+    height: 220px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    transform: rotate(2deg);
+    transition: transform 0.4s ease;
+}
+
+.banner-image-wrapper:hover {
+    transform: rotate(0deg) scale(1.03);
+}
+
+.banner-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* --- Layout Grid System --- */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.quick-connect-column,
+.address-cards-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* --- Card Architecture & Glassmorphism --- */
+.interactive-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 1.75rem;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+    display: flex;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.interactive-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+    border-color: rgba(99, 102, 241, 0.2);
+}
+
+/* Communication Cards Specifics */
+.communication-card {
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.icon-wrapper {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.communication-card:hover .icon-wrapper {
+    transform: scale(1.1);
+}
+
+.phone-icon {
+    background: #ecfdf5;
+    color: #10b981;
+}
+
+.email-icon {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+.location-main-icon {
+    background: #e0e7ff;
+    color: #6366f1;
+}
+
+.card-details h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.highlight-text {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.action-hint {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6366f1;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s ease;
+}
+
+.interactive-card:hover .action-hint {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* --- Address Section Styling --- */
+.section-title-area {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-title-area h2 {
+    font-size: 1.5rem;
+    color: #1e293b;
+    font-weight: 700;
+    margin: 0;
+}
+
+.address-card {
+    flex-direction: column;
+    padding: 2rem;
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--card-delay) * 0.15s);
+}
+
+.branch-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.branch-badge {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.branch-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.address-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.address-line {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #475569;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    line-height: 1.5;
+}
+
+.address-line i {
+    color: #94a3b8;
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    width: 16px;
+    text-align: center;
+}
+
+.city-pin {
+    color: #1e1b4b;
+    font-weight: 600;
+}
+
+.city-pin i {
+    color: #6366f1;
+}
+
+/* Premium bottom interactive line effect */
+.card-accent-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #6366f1, #a855f7);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+}
+
+.address-card:hover .card-accent-line {
+    transform: scaleX(1);
+}
+
+/* --- Animations Ecosystem --- */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulseBlob {
+    0% {
+        transform: scale(1) translate(0px, 0px);
+    }
+
+    100% {
+        transform: scale(1.15) translate(20px, -10px);
+    }
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 1024px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .header-banner {
+        padding: 2.5rem;
+    }
+
+    .banner-image-wrapper {
+        display: none;
+    }
+
+    .banner-content {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    :host {
+        padding: 1rem 0.75rem;
+    }
+
+    .header-banner h1 {
+        font-size: 2.25rem;
+    }
+
+    .interactive-card {
+        padding: 1.25rem;
+    }
+}

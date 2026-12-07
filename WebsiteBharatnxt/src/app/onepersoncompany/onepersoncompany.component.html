@@ -1,0 +1,218 @@
+<div class="opc-container">
+  <!-- Hero Section with Image Overlay -->
+  <section class="hero-section" [@fadeInUp]>
+    <div class="hero-background">
+      <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1920&q=80" 
+           alt="Business Professional" 
+           class="hero-bg-image">
+      <div class="hero-overlay"></div>
+    </div>
+    
+    <div class="container">
+      <div class="hero-content-wrapper">
+        <div class="hero-text-content" [@fadeInLeft]>
+          <div class="badge">
+            <span class="badge-icon">🚀</span>
+            <span>Start Your Business Today</span>
+          </div>
+          
+          <h1 class="hero-title">
+            One Person Company
+            <span class="highlight">(OPC) Registration</span>
+          </h1>
+          
+          <p class="hero-description">
+            Start your entrepreneurial journey as a sole owner while enjoying the benefits 
+            of a corporate structure. OPC registration offers greater credibility and 
+            limited liability protection.
+          </p>
+          
+          <div class="hero-cta">
+            <button class="btn-primary" (click)="onGetInTouch()">
+              <span>Get In Touch</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+            <button class="btn-secondary">
+              Learn More
+            </button>
+          </div>
+          
+          <div class="hero-stats" [@stagger]>
+            <div class="stat-item">
+              <div class="stat-number">24hrs</div>
+              <div class="stat-label">Quick Processing</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">100%</div>
+              <div class="stat-label">Online Process</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">5000+</div>
+              <div class="stat-label">Companies Registered</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose OPC Section -->
+  <section class="why-choose-section animate-on-scroll">
+    <div class="container">
+      <div class="section-header" [@fadeInUp]>
+        <span class="section-tag">Benefits</span>
+        <h2 class="section-title">Why Choose an OPC?</h2>
+        <p class="section-subtitle-text">Discover the advantages that make OPC the preferred choice for solo entrepreneurs</p>
+      </div>
+      
+      <div class="benefits-grid" [@stagger]>
+        @for (benefit of opcBenefits(); track benefit.title; let i = $index) {
+          <div class="benefit-card" [@scaleIn] [style.animation-delay]="i * 100 + 'ms'">
+            <div class="benefit-icon-wrapper">
+              <div class="benefit-icon">
+                @if (benefit.icon === 'shield') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                } @else if (benefit.icon === 'building') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l8-4 8 4v14M8 21v-9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v9"/>
+                  </svg>
+                } @else if (benefit.icon === 'settings') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                } @else if (benefit.icon === 'user') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                  </svg>
+                }
+              </div>
+            </div>
+            <h3 class="benefit-title">{{ benefit.title }}</h3>
+            <p class="benefit-description">{{ benefit.description }}</p>
+            <div class="benefit-hover-effect"></div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Eligibility & Documents Section -->
+  <section class="details-section animate-on-scroll">
+    <div class="container">
+      <div class="details-grid">
+        <div class="detail-card" [@fadeInLeft]>
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3 class="detail-title">Eligibility Criteria</h3>
+          </div>
+          <ul class="detail-list">
+            @for (criteria of eligibilityCriteria(); track $index) {
+              <li class="detail-item" [@fadeInUp] [style.animation-delay]="$index * 100 + 'ms'">
+                <span class="check-icon">✓</span>
+                <span>{{ criteria }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="detail-card" [@fadeInRight]>
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <h3 class="detail-title">Documents Required</h3>
+          </div>
+          <ul class="detail-list">
+            @for (doc of documentsRequired(); track $index) {
+              <li class="detail-item" [@fadeInUp] [style.animation-delay]="$index * 100 + 'ms'">
+                <span class="check-icon">✓</span>
+                <span>{{ doc }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <!-- Process Timeline -->
+      <div class="process-card animate-on-scroll" [@fadeInUp]>
+        <div class="process-header">
+          <div class="process-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="detail-title">OPC Registration Process</h3>
+        </div>
+        <div class="process-steps">
+          @for (step of registrationProcess(); track $index) {
+            <div class="process-step" [@fadeInUp] [style.animation-delay]="$index * 150 + 'ms'">
+              <div class="step-connector" *ngIf="$index < registrationProcess().length - 1"></div>
+              <div class="step-number">{{ $index + 1 }}</div>
+              <div class="step-content">
+                <div class="step-text">{{ step }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Register Section -->
+  <section class="register-section animate-on-scroll">
+    <div class="container">
+      <div class="register-wrapper">
+        <div class="register-content" [@fadeInLeft]>
+          <span class="section-tag">Why Choose Us</span>
+          <h2 class="section-title">Why Register Your OPC with BharatNXT Wave?</h2>
+          <p class="register-description">
+            At <strong>BharatNXT Wave</strong>, we make OPC registration smooth, swift, and stress-free. 
+            Our expert consultants manage end-to-end registration while you focus on building your business.
+          </p>
+        </div>
+        
+        <div class="services-grid" [@stagger]>
+          @for (service of serviceCards(); track service.title; let i = $index) {
+            <div class="service-card" [@scaleIn] [style.animation-delay]="i * 100 + 'ms'">
+              <div class="service-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <h4 class="service-title">{{ service.title }}</h4>
+              <p class="service-description">{{ service.description }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section" [@fadeInUp]>
+    <div class="container">
+      <div class="cta-wrapper">
+        <div class="cta-content">
+          <h2>Ready to Start Your OPC?</h2>
+          <p>Get started today with expert guidance and support</p>
+        </div>
+        <button class="btn-primary btn-large" (click)="onGetInTouch()">
+          Register Now
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

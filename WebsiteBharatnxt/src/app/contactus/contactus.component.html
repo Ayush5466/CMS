@@ -1,0 +1,83 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<div class="contact-container">
+
+    <div class="header-banner">
+        <div class="glow-blob blob-1"></div>
+        <div class="glow-blob blob-2"></div>
+
+        <div class="banner-content">
+            <span class="subtitle">GET IN TOUCH</span>
+            <h1>Contact Us</h1>
+            <p>Have questions or want to collaborate? Reach out to our team across our specialized hubs.</p>
+        </div>
+
+        <div class="banner-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop"
+                alt="Team collaboration" />
+        </div>
+    </div>
+
+    <div class="info-grid">
+
+        <div class="quick-connect-column">
+
+            <a [href]="'tel:' + phoneNumber" class="interactive-card communication-card">
+                <div class="icon-wrapper phone-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                        </path>
+                    </svg>
+                </div>
+                <div class="card-details">
+                    <h3>Call Us Directly</h3>
+                    <p class="highlight-text">{{ phoneNumber }}</p>
+                    <span class="action-hint">Tap to make a call <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </a>
+
+            <a [href]="'mailto:' + emailAddress" class="interactive-card communication-card">
+                <div class="icon-wrapper email-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                </div>
+                <div class="card-details">
+                    <h3>Email Support</h3>
+                    <p class="highlight-text">{{ emailAddress }}</p>
+                    <span class="action-hint">Send an email inquiry <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="locations-column">
+            <div class="section-title-area">
+                <div class="icon-wrapper location-main-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h2>Our Operating Branches</h2>
+            </div>
+
+            <div class="address-cards-wrapper">
+                <div class="interactive-card address-card" *ngFor="let branch of branches; let i = index"
+                    [style.--card-delay]="i">
+                    <div class="branch-header">
+                        <span class="branch-badge">Office</span>
+                        <h3>{{ branch.branchName }}</h3>
+                    </div>
+                    <div class="address-body">
+                        <p class="address-line"><i class="fas fa-building"></i> {{ branch.line1 }}</p>
+                        <p class="address-line"><i class="fas fa-road"></i> {{ branch.line2 }}</p>
+                        <p class="address-line city-pin"><i class="fas fa-map-pin"></i> {{ branch.cityStatePin }}</p>
+                    </div>
+                    <div class="card-accent-line"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

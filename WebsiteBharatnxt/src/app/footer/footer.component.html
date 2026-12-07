@@ -1,0 +1,210 @@
+<div #footerWrapper class="footer-wrapper standard-ui-root scroll-reveal-container">
+  <footer class="normal-footer animated-viewport-box">
+    <div class="footer-row">
+      <div class="footer-left modern-3d-scene reveal-item delay-1">
+        <div class="star-icon rotating-3d-star">
+          <svg viewBox="0 0 24 24" fill="#3A1C91" width="50" height="50">
+            <path d="M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4L12 0Z" />
+          </svg>
+        </div>
+        <div class="image-container tilt-card-3d">
+          <img src="/assets/Footer Image.jpg" alt="Office Location" class="office-img zoom-effect" />
+          <div class="card-glass-shine"></div>
+        </div>
+      </div>
+
+      <div class="footer-right reveal-item delay-2">
+        <h2 class="form-title">
+          Have Questions?
+          <span class="purple-text futuristic-glow">Write Us</span>
+        </h2>
+
+        <form class="dynamic-interact-form">
+          <div class="field-box floating-group">
+            <input type="text" required placeholder=" " class="normal-input" />
+            <label class="normal-label">Name</label>
+            <span class="animated-underline"></span>
+          </div>
+
+          <div class="inline-fields">
+            <div class="field-box split floating-group">
+              <input type="tel" required placeholder=" " class="normal-input" />
+              <label class="normal-label">Phone Number</label>
+              <span class="animated-underline"></span>
+            </div>
+            <div class="field-box split floating-group">
+              <input type="email" required placeholder=" " class="normal-input" />
+              <label class="normal-label">Email</label>
+              <span class="animated-underline"></span>
+            </div>
+          </div>
+
+          <div class="field-box floating-group">
+            <select required class="normal-select">
+              <option value="" disabled selected></option>
+              <option value="general">General Inquiry</option>
+              <option value="business">Business Solutions</option>
+              <option value="support">Technical Support</option>
+            </select>
+            <label class="normal-label">I have questions about</label>
+            <span class="select-arrow">▼</span>
+            <span class="animated-underline"></span>
+          </div>
+
+          <div class="field-box floating-group">
+            <textarea rows="4" required placeholder=" " class="normal-textarea"></textarea>
+            <label class="normal-label">Your Message</label>
+            <span class="animated-underline"></span>
+          </div>
+
+          <div class="btn-box">
+            <button type="button" class="normal-btn ripple-btn-3d">
+              <span class="btn-text">Submit</span>
+              <span class="arrow 3d-arrow-push">&rarr;</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </footer>
+
+  <section class="get-in-touch-section">
+    <div class="git-container">
+      <div class="git-left reveal-item delay-1">
+        <h1 class="git-main-title dynamic-gradient-text">
+          Get in touch with us
+        </h1>
+      </div>
+
+      <div class="git-right">
+        <div class="info-block bounce-card-hover reveal-item delay-2">
+          <div class="info-icon active-pulse-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M6.62 10.79a15.15 15.15 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+            </svg>
+          </div>
+          <div class="info-content">
+            <h3>Phone</h3>
+            <p class="interactive-contact-link">{{ contactInfo().phone || '+91-8595555756' }}</p>
+          </div>
+        </div>
+
+        <div class="info-block bounce-card-hover reveal-item delay-3">
+          <div class="info-icon active-pulse-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+          </div>
+          <div class="info-content">
+            <h3>Email</h3>
+            <p class="interactive-contact-link">{{ contactInfo().email || 'info@bharatnxtwave.com' }}</p>
+          </div>
+        </div>
+
+        <div class="info-block full-width-info bounce-card-hover reveal-item delay-4">
+          <div class="info-icon active-pulse-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+            </svg>
+          </div>
+          <div class="info-content">
+            <h3>Location</h3>
+            <p>{{ contactInfo().address || 'Ground floor, H-77, H Block, Sector 63, Noida, Uttar Pradesh - 201309' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="purple-bar premium-bharat-gradient reveal-item delay-1">
+    <div class="purple-container">
+      <div class="brand-logo horizontal-logo-shimmer">
+        <span class="logo-bold">BHARAT</span><span class="logo-light">NXT WAVE</span>
+      </div>
+      <p class="tagline-text">
+        "Empowering startups and MSMEs across India with tailored consulting
+        solutions for sustainable growth and success. Together, we simplify your
+        journey to greatness. Connect with us today!"
+      </p>
+    </div>
+  </div>
+
+  <footer class="black-footer deep-space-bg">
+    <div class="footer-columns">
+      <div class="footer-col reveal-item delay-1">
+        <h4 class="col-title header-accent-line">Quick Links</h4>
+        <ul class="footer-links directional-hover-list">
+          @if (footerMenu()?.items?.length) {
+            @for (item of footerMenu()!.items; track item.id) {
+              <li><a [routerLink]="item.pageSlug === 'home' ? '/' : (item.pageSlug ? '/' + item.pageSlug : item.url || '/')">{{ item.label }}</a></li>
+            }
+          } @else {
+            <li><a routerLink="/">Home</a></li>
+            <li><a routerLink="/aboutus">About Us</a></li>
+            <li><a routerLink="/contactus">Contact Us</a></li>
+          }
+          <li><a routerLink="/admin">CMS Admin</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col border-left-divider reveal-item delay-2">
+        <h4 class="col-title header-accent-line">For Consultation</h4>
+        <div class="consultation-item content-link-node">
+          <span class="c-icon">&#128222;</span>
+          <span class="c-text">+91-8595555756</span>
+        </div>
+        <div class="consultation-item content-link-node">
+          <span class="c-icon">&#128231;</span>
+          <span class="c-text">infobharatnxtwave.com</span>
+        </div>
+        <div class="social-wrapper">
+          <a href="#" class="social-btn fb-color perspective-btn">f</a>
+          <a href="#" class="social-btn insta-color perspective-btn">i</a>
+          <a href="#" class="social-btn link-color perspective-btn">in</a>
+        </div>
+      </div>
+
+      <div class="footer-col border-left-divider flex-grow reveal-item delay-3">
+        <h4 class="col-title header-accent-line">Locations</h4>
+        <div class="location-details explicit-location-map">
+          <p class="office-node-txt">
+            <strong>Head Office:-</strong> Ground floor, H-77, H Block, Sector 63, Noida, Uttar Pradesh - 201309
+          </p>
+          <p class="mt-15 office-node-txt">
+            <strong>Jaipur Office:-</strong> 303, Third Floor, Shree G D Tower, Plot NO 3/99, Neel Kanth Colony, Ajmer Road, Jaipur - 302021
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer-box generic-fade reveal-item delay-4">
+      <p>
+        BharatNXT Wave is a professional start-up consultancy based in India,
+        dedicated to supporting emerging businesses with expert guidance
+        tailored to modern enterprise needs. We operate solely as an independent
+        consultancy and are not affiliated with or endorsed by any Government or
+        Non-Government body, agency, institution, organization, or department.
+      </p>
+      <p class="disclaimer-note">
+        All service payments must be made only to the following entities:
+        BharatNXT Wave. Payments are accepted only through Current Accounts via
+        NEFT, IMPS, RTGS, or authorized digital payment gateways such as
+        Cashfree, Razorpay, and Aggrepay. We do not accept payments through
+        personal accounts or under any other name.
+      </p>
+    </div>
+
+    <div class="bottom-ribbon subtle-linear-footer-finish">
+      <div class="ribbon-container">
+        <div class="copyright-txt">
+          {{ footerConfig().copyrightText || '© 2026 BharatNXT Wave. All Rights Reserved' }}
+        </div>
+        <div class="ribbon-links inline-link-split">
+          <a href="#">Privacy Policy</a>
+          <span class="divider">|</span>
+          <a href="#">Terms & Conditions</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

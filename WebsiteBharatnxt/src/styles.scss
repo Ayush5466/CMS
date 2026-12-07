@@ -1,0 +1,50 @@
+/* You can add global styles to this file, and also import other style files */
+@use './app/cms/admin/styles/cms-design-system';
+
+/* 1. Global Reset - Browser ke default hidden margins ko zero karne ke liye */
+html,
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  min-height: 100vh;
+  overflow-x: clip; /* Taaki right side faltu horizontal scroll ya white space na bane */
+  box-sizing: border-box;
+}
+
+/* 2. Sabhi elements ke liye standard reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 3. Base Wrapper - Yeh layout ko poori width par khol dega bina kisi gap ke */
+.main-layout-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0 !important; /* Kisi bhi tarah ka automatic center margin hatane ke liye */
+  padding: 0 !important;
+}
+
+/* 4. Page content section automatically adjust hoga */
+.content-body {
+  flex: 1 0 auto;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 5. Navbar aur Footer tags ko window ke dono corners se touch karne ke liye */
+app-navbar,
+app-footer {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}

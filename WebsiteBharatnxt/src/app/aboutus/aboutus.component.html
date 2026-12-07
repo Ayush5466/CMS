@@ -1,0 +1,313 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+<section class="about-section" aria-label="About BharatNXT Wave">
+
+  <!-- HERO BANNER -->
+  <div class="about-banner">
+    <div class="banner-images">
+      <img src="assets/about-banner.jpg" alt="About BharatNXT Wave - Empowering Startups" loading="eager"
+        (error)="handleImageError($event, 'banner')" />
+    </div>
+    <div class="banner-overlay"></div>
+
+    <div class="banner-content">
+      <span class="banner-badge">Welcome To BharatNXT Wave</span>
+      <h1 class="about-title">About <span>Us</span></h1>
+      <p class="about-subtitle">
+        Empowering Indian Startups & MSMEs With Smart Business Solutions
+      </p>
+      <button class="hero-btn" (click)="exploreServices()" aria-label="Explore our services">
+        <span>Explore Services</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN ABOUT CONTAINER -->
+  <div class="about-container">
+    <div class="about-image-wrapper" [class.scroll-down]="scrollDirection === 'down'"
+      [class.scroll-up]="scrollDirection === 'up'">
+      <div class="image-frame">
+        <img src="assets/about1.jpg" alt="About BharatNXT Wave Team" class="about-main-image" loading="lazy"
+          (error)="handleImageError($event, 'about')" />
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+      </div>
+    </div>
+
+    <div class="about-content">
+      <div class="about-text">
+        <span class="section-tag">Who We Are</span>
+        <h2>Helping Startups & MSMEs Grow Faster</h2>
+
+        <p>BharatNXT Wave is a consulting firm dedicated to helping small startups and MSMEs in INDIA achieve their full
+          potential.</p>
+        <p>We understand the multiple challenges faced by entrepreneurs and growing businesses, and our mission is to
+          provide comprehensive solutions that simplify their journey toward success.</p>
+        <p>From business registration to ensuring compliance with tax regulations, we offer expert guidance to help you
+          navigate complex processes with ease.</p>
+        <p>We assist in obtaining government certifications, funding opportunities, and MSME loans, ensuring your
+          business has the foundation it needs to thrive.</p>
+        <p>At BharatNXT Wave, we are committed to being more than just a service provider — we strive to be your trusted
+          partner.</p>
+        <p>With professionalism, affordability, and personalized support, we aim to create a thriving business ecosystem
+          that empowers entrepreneurs to dream big and achieve more.</p>
+        <p class="last-text">Let's build a future of endless possibilities, together.</p>
+      </div>
+
+      <div class="about-features">
+        <div class="feature-card" *ngFor="let feature of features">
+          <h3>{{ feature.value }}</h3>
+          <span>{{ feature.label }}</span>
+        </div>
+      </div>
+
+      <button class="about-btn" (click)="learnMore()" aria-label="Learn more about us">
+        Learn More →
+      </button>
+    </div>
+  </div>
+
+  <!-- MISSION & VISION SECTION -->
+  <section class="mission-vision-wrapper" aria-label="Our Mission and Vision">
+    <div class="mv-background-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+
+    <div class="mv-container">
+      <div class="mv-header">
+        <div class="mv-badge">
+          <span class="badge-icon">✨</span>
+          <span>Our Core Values</span>
+        </div>
+        <h2>Driven by <span>Purpose</span>,<br>Guided by Vision</h2>
+        <p>We're committed to transforming the entrepreneurial landscape in India through innovation and excellence.</p>
+      </div>
+
+      <div class="mv-grid">
+        <div class="mv-card" *ngFor="let item of missionVision">
+          <div class="mv-card-decoration" [class]="item.decoClass"></div>
+          <div class="mv-icon-wrapper" [class]="item.iconClass">
+            <span class="icon">{{ item.icon }}</span>
+          </div>
+          <div class="mv-content">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US SECTION -->
+  <!-- WHY CHOOSE US SECTION - VIDEO BACKGROUND -->
+  <section class="why-choose-wrapper" aria-label="Why Choose BharatNXT Wave">
+
+    <!-- VIDEO BACKGROUND -->
+    <div class="wc-video-background">
+      <video class="wc-bg-video" autoplay loop muted playsinline preload="auto" poster="assets/video-poster.jpg">
+        <source src="assets/promo-video.mp4" type="video/mp4">
+      </video>
+      <div class="wc-video-overlay"></div>
+    </div>
+
+    <!-- ANIMATED BACKGROUND ELEMENTS -->
+    <div class="wc-background-elements">
+      <div class="wc-circle circle-1"></div>
+      <div class="wc-circle circle-2"></div>
+      <div class="wc-circle circle-3"></div>
+    </div>
+
+    <div class="wc-container">
+      <div class="wc-header">
+        <span class="wc-badge">
+          <span class="badge-icon">💡</span>
+          Let's Know
+        </span>
+        <h2 class="wc-title">Why Choose <span>BharatNXT Wave?</span></h2>
+        <p class="wc-subtitle">Empowering businesses with innovative solutions and expert guidance</p>
+      </div>
+
+      <div class="wc-content-grid">
+
+        <!-- LEFT: VIDEO SHOWCASE WITH STATS -->
+        <div class="wc-video-section">
+          <div class="video-showcase">
+
+            <!-- Main Video Player -->
+            <div class="video-wrapper">
+              <video #promoVideo class="promo-video" poster="assets/video-poster.jpg" preload="auto" autoplay muted
+                playsinline loop (click)="toggleVideo()">
+                <source src="assets/AboutUs.mp4" type="video/mp4">
+              </video>
+
+              <!-- Play Button Overlay -->
+              <div class="video-play-overlay" [class.hidden]="isVideoPlaying" (click)="toggleVideo()">
+                <div class="play-button">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+                <span class="play-text">Watch Our Story</span>
+              </div>
+
+              <!-- Video Controls -->
+              <div class="video-controls" [class.visible]="isVideoPlaying">
+                <button class="control-btn" (click)="togglePlayPause($event)">
+                  <svg *ngIf="!isVideoPlaying" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <svg *ngIf="isVideoPlaying" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+                  </svg>
+                </button>
+                <button class="control-btn" (click)="toggleMute($event)">
+                  <svg *ngIf="!isMuted" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+                  </svg>
+                  <svg *ngIf="isMuted" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Stats Cards -->
+            <div class="floating-stat stat-1">
+              <div class="stat-icon">🎯</div>
+              <div class="stat-content">
+                <div class="stat-number">20K+</div>
+                <div class="stat-label">Happy Clients</div>
+              </div>
+            </div>
+
+            <div class="floating-stat stat-2">
+              <div class="stat-icon">⭐</div>
+              <div class="stat-content">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Success Rate</div>
+              </div>
+            </div>
+
+            <!-- Experience Badge -->
+            <div class="wc-experience-badge">
+              <div class="exp-number">5+</div>
+              <div class="exp-text">Years of<br />Excellence</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: FEATURES LIST -->
+        <div class="wc-features-section">
+          <div class="wc-features-list">
+            <div class="wc-feature-item" *ngFor="let feature of whyChooseFeatures; let i = index">
+              <div class="feature-icon-wrapper">
+                <div class="feature-icon" [innerHTML]="getSafeHtml(feature.icon)"></div>
+              </div>
+              <div class="feature-content">
+                <h3>{{ feature.title }}</h3>
+                <p>{{ feature.description }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-cta-wrapper">
+            <button class="wc-cta-button" (click)="getStarted()" aria-label="Get started with BharatNXT Wave">
+              <span>Get Started Today</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- MEET THE TEAM SECTION - INFINITE SLIDER -->
+  <section class="team-section" aria-label="Meet Our Team">
+    <div class="team-bg-elements">
+      <div class="team-blob blob-1"></div>
+      <div class="team-blob blob-2"></div>
+      <div class="team-blob blob-3"></div>
+      <div class="team-grid-pattern"></div>
+    </div>
+
+    <div class="team-container">
+      <div class="team-header">
+        <div class="team-badge">
+          <span class="badge-dots"></span>
+          Our Expert Team
+        </div>
+        <h2 class="team-title">
+          Meet Our <span class="gradient-text">Professionals</span>
+        </h2>
+        <p class="team-subtitle">
+          Dedicated experts helping your business grow with innovation, compliance, and strategic guidance.
+        </p>
+      </div>
+
+      <!-- ✅ INFINITE SLIDER STRUCTURE -->
+      <div class="team-slider-wrapper">
+        <div class="team-slider-track">
+
+          <!-- ORIGINAL CARDS -->
+          <div class="team-card" *ngFor="let member of teamMembers">
+            <div class="team-card-inner">
+              <div class="team-image-wrapper">
+                <img [src]="member.image" [alt]="member.name" class="team-image" loading="lazy" />
+                <div class="team-image-overlay"></div>
+
+                <div class="team-social">
+                  <a *ngFor="let social of member.socials" [href]="social.url" [class]="'social-link ' + social.type"
+                    [attr.aria-label]="social.type" target="_blank" rel="noopener noreferrer">
+                    <!-- ✅ ICONS FIX: getSafeHtml() add kiya -->
+                    <span [innerHTML]="getSafeHtml(social.icon)"></span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="team-info">
+                <h3 class="team-name">{{ member.name }}</h3>
+                <p class="team-role">{{ member.role }}</p>
+                <p class="team-desc">{{ member.description }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- DUPLICATE CARDS (Seamless Loop ke liye) -->
+          <div class="team-card" *ngFor="let member of teamMembers">
+            <div class="team-card-inner">
+              <div class="team-image-wrapper">
+                <img [src]="member.image" [alt]="member.name" class="team-image" loading="lazy" />
+                <div class="team-image-overlay"></div>
+
+                <div class="team-social">
+                  <a *ngFor="let social of member.socials" [href]="social.url" [class]="'social-link ' + social.type"
+                    [attr.aria-label]="social.type" target="_blank" rel="noopener noreferrer">
+                    <span [innerHTML]="getSafeHtml(social.icon)"></span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="team-info">
+                <h3 class="team-name">{{ member.name }}</h3>
+                <p class="team-role">{{ member.role }}</p>
+                <p class="team-desc">{{ member.description }}</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+</section>

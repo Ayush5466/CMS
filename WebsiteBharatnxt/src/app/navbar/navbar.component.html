@@ -1,0 +1,215 @@
+<!-- ✅ NEW: Header Wrapper - Ye sticky rahega -->
+<div class="header-wrapper" [class.scrolled]="isScrolled">
+  
+  <!-- Top Strip -->
+  <div class="top-strip" [class.hide-strip]="isScrolled">
+    <div class="marquee">
+      <div class="marquee-content">
+        @if (settings()?.topAnnouncementText) {
+          🇮🇳 {{ settings()!.topAnnouncementText }}
+        } @else {
+          🇮🇳 India's #1 MSME Funding Platform —
+          <span class="highlight-text"> Check Eligibility Free → </span>
+          &nbsp;&nbsp;&nbsp;&nbsp; 🚀 Fast Business Loans • MSME Funding • Startup Growth Support
+          &nbsp;&nbsp;&nbsp;&nbsp; 💼 Trusted by Thousands of Indian Businesses
+          &nbsp;&nbsp;&nbsp;&nbsp; 📞 Call Now: +91-8595555756
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navbar -->
+  <nav class="navbar" [class.scrolled]="isScrolled">
+    <div class="nav-container">
+      <!-- Logo -->
+      <a class="logo" routerLink="/" style="text-decoration: none;">
+        <img [src]="settings()?.logoUrl || '/assets/logo.jpg'" [alt]="settings()?.websiteName || 'Bharat NXT Wave Logo'" />
+        <div class="logo-text">
+          <h2>{{ settings()?.websiteName || 'Bharat NXT Wave' }}</h2>
+          <span>{{ settings()?.tagline || 'Funding Growth of India' }}</span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <ul class="nav-links" [class.active]="menuOpen">
+        @if (cmsMenuItems().length > 0) {
+          @for (item of cmsMenuItems(); track item.id) {
+            @if (item.children.length > 0) {
+              <li class="dropdown mega-dropdown" [class.mega-active]="megaMenuOpen">
+                <a href="javascript:void(0)" class="dropdown-trigger"
+                   (click)="toggleMegaMenu($event)">
+                  {{ item.label }}
+                  <span class="arrow-icon"></span>
+                </a>
+                <div class="mega-menu-panel">
+                  <div class="mega-menu-grid">
+                    @for (grp of groupChildrenByColumn(item.children); track grp.column) {
+                      <div class="mega-column" [class.column-active]="activeMobileColumn === grp.column">
+                        <h4 class="column-title"
+                            (click)="toggleMobileColumn($event, grp.column)">
+                          <a href="javascript:void(0)">{{ grp.column }}</a>
+                        </h4>
+                        <div class="column-links">
+                          @for (child of grp.items; track child.id) {
+                            <a [routerLink]="resolveItemRoute(child)" (click)="closeMenu()">{{ child.label }}</a>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </li>
+            } @else {
+              <li>
+                <a [routerLink]="resolveItemRoute(item)" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: resolveItemRoute(item) === '/'}" (click)="closeMenu()">
+                  {{ item.label }}
+                </a>
+              </li>
+            }
+          }
+          <li><a routerLink="/admin" routerLinkActive="active-link" (click)="closeMenu()">CMS Admin</a></li>
+        } @else {
+          <li><a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}" (click)="closeMenu()">Home</a></li>
+          <li><a routerLink="/aboutus" routerLinkActive="active-link" (click)="closeMenu()">About Us</a></li>
+
+        <!-- Services Mega Menu -->
+        <li class="dropdown mega-dropdown" [class.mega-active]="megaMenuOpen">
+          <a href="javascript:void(0)" class="dropdown-trigger" 
+             (click)="toggleMegaMenu($event)">
+            Services
+            <span class="arrow-icon"></span>
+          </a>
+
+          <div class="mega-menu-panel">
+            <div class="mega-menu-grid">
+              <!-- Column 1 -->
+              <div class="mega-column" [class.column-active]="activeMobileColumn === 'company'">
+                <h4 class="column-title" 
+                    (click)="toggleMobileColumn($event, 'company')">
+                  <a href="javascript:void(0)">Company Registration & Compliance</a>
+                </h4>
+                <div class="column-links">
+                  <a routerLink="/privatelimited" (click)="closeMenu()">Private Limited Company Registration</a>
+                  <a routerLink="/limitedliabilitypartnership" (click)="closeMenu()">Limited Liability Partnership (LLP)</a>
+                  <a routerLink="/onepersoncompany" (click)="closeMenu()">One Person Company (OPC)</a>
+                  <a routerLink="/section8ngo" (click)="closeMenu()">Section 8 Company (NGO)</a>
+                  <a routerLink="/rof" (click)="closeMenu()">ROF Registration</a>
+                  <a routerLink="/nidhi-company" (click)="closeMenu()">Nidhi Company Registration</a>
+                  <a routerLink="/rg1280" (click)="closeMenu()">12A 80G REG</a>
+                  <a routerLink="#" class="more-link" (click)="closeMenu()">More →</a>
+                </div>
+              </div>
+
+              <!-- Column 2 -->
+              <div class="mega-column" [class.column-active]="activeMobileColumn === 'certificate'">
+                <h4 class="column-title"
+                    (click)="toggleMobileColumn($event, 'certificate')">
+                  <a href="javascript:void(0)">Certificate & Registrations</a>
+                </h4>
+                <div class="column-links">
+                  <a routerLink="/startupindiacertificate" (click)="closeMenu()">Start-Up India Certificate</a>
+                  <a routerLink="/taxexemptioncertificate" (click)="closeMenu()">Tax Exemption Certificate</a>
+                  <a routerLink="/gstcertificate" (click)="closeMenu()">GST Certificate</a>
+                  <a routerLink="/gemcertificate" (click)="closeMenu()">GEM Registration</a>
+                  <a routerLink="/fssailicense" (click)="closeMenu()">Fssai License</a>
+                  <a routerLink="/isocertification" (click)="closeMenu()">ISO Certification</a>
+                  <a routerLink="/trademarkregistration" (click)="closeMenu()">Trademark Registration</a>
+                  <a routerLink="/nsicregistration" (click)="closeMenu()">NSIC Registration</a>
+                  <a routerLink="/gedregistration" (click)="closeMenu()">ZED Certification</a>
+                  <a routerLink="/ieccode" (click)="closeMenu()">IEC Code (Import Export Code)</a>
+                  <a routerLink="#" class="more-link" (click)="closeMenu()">More →</a>
+                </div>
+              </div>
+
+              <!-- Column 3 -->
+              <div class="mega-column" [class.column-active]="activeMobileColumn === 'grant'">
+                <h4 class="column-title"
+                    (click)="toggleMobileColumn($event, 'grant')">
+                  <a href="javascript:void(0)">Government Grant</a>
+                </h4>
+                <div class="column-links">
+                  <a routerLink="#" (click)="closeMenu()">Seed Fund India</a>
+                  <a routerLink="#" (click)="closeMenu()">TIDE 2.0</a>
+                  <a routerLink="#" (click)="closeMenu()">Startup Support Grant</a>
+                  <a routerLink="#" (click)="closeMenu()">RKVY-RAFTAAR</a>
+                  <a routerLink="#" (click)="closeMenu()">Healthcare Innovation Grant</a>
+                  <a routerLink="#" (click)="closeMenu()">Fund for Agri</a>
+                  <a routerLink="#" (click)="closeMenu()">Empowering Women Entrepreneurs</a>
+                  <a routerLink="#" (click)="closeMenu()">NGO Growth Fund</a>
+                  <a routerLink="#" class="more-link" (click)="closeMenu()">More →</a>
+                </div>
+              </div>
+
+              <!-- Column 4 -->
+              <div class="mega-column" [class.column-active]="activeMobileColumn === 'lending'">
+                <h4 class="column-title"
+                    (click)="toggleMobileColumn($event, 'lending')">
+                  <a href="javascript:void(0)">Private Lending</a>
+                </h4>
+                <div class="column-links">
+                  <a routerLink="#" (click)="closeMenu()">MSME Loan</a>
+                  <a routerLink="#" (click)="closeMenu()">CGTMSE Loan</a>
+                  <a routerLink="#" (click)="closeMenu()">MUDRA Loan</a>
+                  <a routerLink="#" (click)="closeMenu()">PMFME</a>
+                  <a routerLink="#" (click)="closeMenu()">Venture Capital</a>
+                  <a routerLink="#" (click)="closeMenu()">NAIFF</a>
+                  <a routerLink="#" (click)="closeMenu()">PMEGP</a>
+                  <a routerLink="#" (click)="closeMenu()">Financial Assistance for SC & OBC</a>
+                  <a routerLink="#" (click)="closeMenu()">Equity Elevator</a>
+                  <a routerLink="#" (click)="closeMenu()">NBFC</a>
+                  <a routerLink="#" (click)="closeMenu()">Loan for Dairy Business (AHIDF)</a>
+                  <a routerLink="#" class="more-link" (click)="closeMenu()">More →</a>
+                </div>
+              </div>
+
+              <!-- Column 5 -->
+              <div class="mega-column" [class.column-active]="activeMobileColumn === 'marketing'">
+                <h4 class="column-title"
+                    (click)="toggleMobileColumn($event, 'marketing')">
+                  <a href="javascript:void(0)">Digital Marketing</a>
+                </h4>
+                <div class="column-links">
+                  <a routerLink="#" (click)="closeMenu()">Website Development</a>
+                  <a routerLink="#" (click)="closeMenu()">Digital Marketing</a>
+                  <a routerLink="#" (click)="closeMenu()">Logo Design</a>
+                  <a routerLink="#" (click)="closeMenu()">Search Engine Optimization (SEO)</a>
+                  <a routerLink="#" (click)="closeMenu()">Social Media Marketing</a>
+                  <a routerLink="#" (click)="closeMenu()">Whatsapp Marketing</a>
+                  <a routerLink="#" (click)="closeMenu()">Brand Strategy</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li><a routerLink="/blogs" routerLinkActive="active-link" (click)="closeMenu()">Blogs</a></li>
+        <li><a routerLink="/contactus" routerLinkActive="active-link" (click)="closeMenu()">Contact Us</a></li>
+        <li><a routerLink="/admin" routerLinkActive="active-link" (click)="closeMenu()">CMS Admin</a></li>
+        }
+
+        <!-- Mobile Call Button -->
+        <li class="mobile-btn">
+          <button class="call-btn">
+            📞 1800 296 1424
+            <span>→</span>
+          </button>
+        </li>
+      </ul>
+
+      <!-- Desktop Call Button -->
+      <button class="call-btn desktop-btn">
+        📞 Talk to Expert
+        <span>→</span>
+      </button>
+
+      <!-- Mobile Menu Toggle -->
+      <button type="button" class="menu-toggle" [class.active]="menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Toggle navigation menu" (click)="toggleMenu()">
+        <span class="toggle-bars">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </nav>
+</div>

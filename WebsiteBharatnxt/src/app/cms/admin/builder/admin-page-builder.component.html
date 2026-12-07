@@ -1,0 +1,829 @@
+<div class="builder-shell">
+  <!-- Top Toolbar -->
+  <header class="builder-topbar">
+    <div class="tb-left">
+      <a routerLink="/admin/pages" class="tb-back" title="Back to Pages">
+        <app-cms-icon name="chevron-left" [size]="16" />
+        <span>Pages</span>
+      </a>
+      @if (page()) {
+        <div class="page-identity">
+          <strong>{{ pageForm.controls.pageName.value || page()!.pageName }}</strong>
+          <code>/{{ pageForm.controls.slug.value || page()!.slug }}</code>
+          <span class="cms-badge" [class.is-published]="page()!.isPublished" [class.is-draft]="!page()!.isPublished">
+            {{ page()!.isPublished ? 'Published' : 'Draft' }} · v{{ page()!.currentVersionNumber }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <div class="tb-center">
+      <div class="undo-redo-group">
+        <button type="button" class="tb-icon-btn" (click)="undo()" [disabled]="!canUndo()" title="Undo edit">
+          <app-cms-icon name="undo" [size]="15" />
+        </button>
+        <button type="button" class="tb-icon-btn" (click)="redo()" [disabled]="!canRedo()" title="Redo edit">
+          <app-cms-icon name="redo" [size]="15" />
+        </button>
+      </div>
+
+      <div class="viewport-switcher" role="group" aria-label="Device preview">
+        <button type="button" [class.active]="viewport() === 'desktop'" (click)="viewport.set('desktop')" title="Desktop Preview">
+          <app-cms-icon name="desktop" [size]="15" /> <span class="hide-md">Desktop</span>
+        </button>
+        <button type="button" [class.active]="viewport() === 'tablet'" (click)="viewport.set('tablet')" title="Tablet Preview (768px)">
+          <app-cms-icon name="tablet" [size]="15" /> <span class="hide-md">Tablet</span>
+        </button>
+        <button type="button" [class.active]="viewport() === 'mobile'" (click)="viewport.set('mobile')" title="Mobile Preview (390px)">
+          <app-cms-icon name="mobile" [size]="15" /> <span class="hide-md">Mobile</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      @if (page()?.isPublished) {
+        <a class="tb-btn-ghost" [routerLink]="page()!.slug === 'home' ? '/' : '/' + page()!.slug" target="_blank">
+          <app-cms-icon name="external" [size]="14" /> <span class="hide-md">Preview Live</span>
+        </a>
+        <button type="button" class="tb-btn-ghost" (click)="unpublishPage()">Unpublish</button>
+      }
+      @if (page()) {
+        <a class="tb-btn-ghost" [routerLink]="['/admin/pages', page()!.id, 'versions']" title="Version History">
+          <app-cms-icon name="history" [size]="14" />
+        </a>
+      }
+      <button type="button" class="tb-btn-draft" (click)="saveDraft()" [disabled]="saving() || publishing()">
+        <app-cms-icon name="save" [size]="14" />
+        <span>{{ saving() ? 'Saving...' : 'Save Draft' }}</span>
+      </button>
+      <button type="button" class="tb-btn-publish" (click)="publishPage()" [disabled]="saving() || publishing()">
+        <app-cms-icon name="rocket" [size]="14" />
+        <span>{{ publishing() ? 'Publishing...' : 'Publish' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (notice()) {
+    <div class="builder-toast is-ok"><app-cms-icon name="check" [size]="15" /> {{ notice() }}</div>
+  }
+  @if (error()) {
+    <div class="builder-toast is-err" role="alert"><app-cms-icon name="alert" [size]="15" /> {{ error() }}</div>
+  }
+
+  <!-- Responsive Mobile/Tablet Pane Switcher -->
+  <div class="mobile-pane-bar">
+    <button type="button" [class.active]="mobilePane() === 'left'" (click)="mobilePane.set('left')">
+      <app-cms-icon name="layers" [size]="15" /> Sections ({{ sections().length }})
+    </button>
+    <button type="button" [class.active]="mobilePane() === 'canvas'" (click)="mobilePane.set('canvas')">
+      <app-cms-icon name="eye" [size]="15" /> Live Preview
+    </button>
+    <button type="button" [class.active]="mobilePane() === 'right'" (click)="mobilePane.set('right')">
+      <app-cms-icon name="sliders" [size]="15" /> Settings
+    </button>
+  </div>
+
+  <!-- 3-Pane Visual Studio -->
+  <div class="studio-grid">
+    <!-- LEFT PANEL -->
+    <aside class="left-panel" [class.mobile-show]="mobilePane() === 'left'">
+      <div class="panel-mode-tabs">
+        <button type="button" [class.active]="leftTab() === 'layers'" (click)="leftTab.set('layers')">
+          <app-cms-icon name="layers" [size]="14" /> Layers ({{ sections().length }})
+        </button>
+        <button type="button" [class.active]="leftTab() === 'add'" (click)="leftTab.set('add')">
+          <app-cms-icon name="plus" [size]="14" /> Add Section
+        </button>
+      </div>
+
+      @if (leftTab() === 'layers') {
+        <div class="layers-pane">
+          <div class="sections-dnd-list" cdkDropList (cdkDropListDropped)="onDropSection($event)">
+            @for (sec of sections(); track sec.id) {
+              <div
+                class="sec-list-item"
+                cdkDrag
+                [class.selected]="selectedSectionId() === sec.id"
+                [class.hidden-sec]="!sec.isVisible"
+                (click)="selectSection(sec)">
+                <span class="drag-handle" cdkDragHandle title="Drag to reorder">
+                  <app-cms-icon name="drag" [size]="14" />
+                </span>
+                <div class="sec-info">
+                  <strong>{{ sec.sectionName }}</strong>
+                  <small>{{ sec.sectionType }} · #{{ sec.sectionOrder }}</small>
+                </div>
+                <div class="sec-mini-actions">
+                  <button type="button" (click)="toggleVisibility(sec, $event)" [title]="sec.isVisible ? 'Hide section' : 'Show section'">
+                    <app-cms-icon [name]="sec.isVisible ? 'eye' : 'eye-off'" [size]="13" />
+                  </button>
+                  <button type="button" (click)="duplicateSection(sec, $event)" title="Duplicate">
+                    <app-cms-icon name="copy" [size]="13" />
+                  </button>
+                  <button type="button" (click)="openSaveTemplateModal(sec, $event)" title="Save as Template">
+                    <app-cms-icon name="star" [size]="13" />
+                  </button>
+                  <button type="button" class="del" (click)="deleteSection(sec, $event)" title="Delete">
+                    <app-cms-icon name="trash" [size]="13" />
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-layers">
+                <app-cms-icon name="layers" [size]="28" />
+                <p>No sections on this page yet.</p>
+                <button type="button" class="cms-btn cms-btn-primary cms-btn-sm" (click)="leftTab.set('add')">
+                  + Browse Sections
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="library-pane">
+          <div class="lib-search">
+            <app-cms-icon name="search" [size]="14" />
+            <input
+              type="text"
+              [ngModel]="templateSearch()"
+              (ngModelChange)="templateSearch.set($event)"
+              placeholder="Search section types &amp; templates..." />
+          </div>
+
+          <div class="cat-pills">
+            @for (cat of categories(); track cat) {
+              <button
+                type="button"
+                [class.active]="selectedCategory() === cat"
+                (click)="selectedCategory.set(cat)">
+                {{ cat }}
+              </button>
+            }
+          </div>
+
+          <div class="lib-scroll">
+            <div class="lib-heading">Section Blocks</div>
+            <div class="type-cards-grid">
+              @for (t of filteredSectionTypes(); track t.id) {
+                <button type="button" class="type-card" (click)="addSectionFromType(t)">
+                  <div class="wireframe-thumb" [attr.data-type]="t.typeKey">
+                    <div class="wf-bar"></div>
+                    <div class="wf-grid"><span></span><span></span></div>
+                  </div>
+                  <strong>{{ t.displayName }}</strong>
+                  <small>{{ t.category }}</small>
+                </button>
+              }
+            </div>
+
+            @if (filteredTemplates().length > 0) {
+              <div class="lib-heading">Saved Templates</div>
+              <div class="tpl-stack">
+                @for (tpl of filteredTemplates(); track tpl.id) {
+                  <button type="button" class="tpl-row" (click)="addSectionFromTemplate(tpl)">
+                    <div>
+                      <strong>{{ tpl.name }}</strong>
+                      <small>{{ tpl.sectionTypeKey }} · {{ tpl.category }}</small>
+                    </div>
+                    <app-cms-icon name="plus" [size]="14" />
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+
+    <!-- CENTER PANEL: Real-time Website Live Preview -->
+    <section class="center-preview" [class.mobile-show]="mobilePane() === 'canvas'">
+      <div class="canvas-meta-bar">
+        <span>Live Preview</span>
+        <code>
+          {{ viewport() === 'desktop' ? 'Desktop · 100%' : (viewport() === 'tablet' ? 'Tablet · 768px' : 'Mobile · 390px') }}
+        </code>
+      </div>
+
+      <div
+        class="preview-frame"
+        [ngClass]="'vp-' + viewport()"
+        cdkDropList
+        (cdkDropListDropped)="onDropSection($event)">
+        <div class="browser-chrome">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-pill">{{ page()?.slug === 'home' ? '/' : '/' + (page()?.slug || '') }}</div>
+        </div>
+
+        @for (sec of sections(); track sec.id; let i = $index) {
+          <div
+            class="preview-section-wrapper"
+            cdkDrag
+            [class.active-outline]="selectedSectionId() === sec.id"
+            [class.dimmed]="!sec.isVisible"
+            (click)="selectSection(sec)">
+            <div class="preview-floating-bar">
+              <span class="sec-chip" cdkDragHandle title="Drag to reorder">
+                <app-cms-icon name="drag" [size]="12" /> {{ sec.sectionName }}
+              </span>
+              <div class="bar-btns">
+                <button type="button" (click)="moveSectionBy(i, -1, $event)" [disabled]="i === 0" title="Move Up">↑</button>
+                <button type="button" (click)="moveSectionBy(i, 1, $event)" [disabled]="i === sections().length - 1" title="Move Down">↓</button>
+                <button type="button" (click)="duplicateSection(sec, $event)" title="Duplicate">⧉</button>
+                <button type="button" (click)="toggleVisibility(sec, $event)" title="Toggle Visibility">{{ sec.isVisible ? '👁' : '🚫' }}</button>
+                <button type="button" (click)="deleteSection(sec, $event)" title="Delete">✕</button>
+              </div>
+            </div>
+
+            <app-dynamic-section-host [section]="sec" [viewport]="viewport()" [previewMode]="true" />
+          </div>
+        } @empty {
+          <div class="empty-canvas">
+            <div class="empty-icon"><app-cms-icon name="builder" [size]="34" /></div>
+            <h3>Your Page Canvas is Empty</h3>
+            <p>Add pre-built hero banners, services grids, testimonials, FAQs, and more to design your page.</p>
+            <button type="button" class="cms-btn cms-btn-primary" (click)="leftTab.set('add'); mobilePane.set('left')">
+              <app-cms-icon name="plus" [size]="16" /> Browse Section Templates
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Validated 8-Group Section Configuration & Page SEO -->
+    <aside class="right-panel" [class.mobile-show]="mobilePane() === 'right'">
+      <div class="inspector-mode-bar">
+        <button type="button" [class.active]="inspectorMode() === 'section'" (click)="inspectorMode.set('section')">
+          <app-cms-icon name="sliders" [size]="14" /> Section Settings
+        </button>
+        <button type="button" [class.active]="inspectorMode() === 'page'" (click)="inspectorMode.set('page')">
+          <app-cms-icon name="pages" [size]="14" /> Page &amp; SEO
+        </button>
+      </div>
+
+      @if (inspectorMode() === 'section') {
+        <div class="section-subtabs">
+          <button type="button" [class.active]="sectionTab() === 'content'" (click)="sectionTab.set('content')">Content</button>
+          <button type="button" [class.active]="sectionTab() === 'design'" (click)="sectionTab.set('design')">Design</button>
+          <button type="button" [class.active]="sectionTab() === 'motion'" (click)="sectionTab.set('motion')">Motion &amp; Resp</button>
+        </div>
+
+        <div class="inspector-body">
+          @if (!selectedSection()) {
+            <div class="cms-empty-state">
+              <app-cms-icon name="sliders" [size]="28" />
+              <p>Select a section in the Layers list or Preview to edit its settings.</p>
+            </div>
+          } @else {
+            <!-- GROUP 1: CONTENT -->
+            @if (sectionTab() === 'content') {
+              <form [formGroup]="contentForm" class="config-stack" [class.cms-submitted]="builderSubmitted()">
+                <app-cms-form-field
+                  label="Section Name"
+                  [required]="true"
+                  [control]="contentForm.controls.sectionName"
+                  [submitted]="builderSubmitted()"
+                  hint="Internal label shown in the page outline.">
+                  <input class="cms-input" type="text" formControlName="sectionName" />
+                </app-cms-form-field>
+
+                @if (hasField('badgeText') || hasField('tag')) {
+                  <app-cms-form-field
+                    label="Tag / Eyebrow Badge"
+                    [showOptional]="true"
+                    [control]="contentForm.controls.tag"
+                    [submitted]="builderSubmitted()">
+                    <input class="cms-input" type="text" formControlName="tag" />
+                  </app-cms-form-field>
+                }
+
+                @if (selectedSection()!.sectionType === 'footer') {
+                  <app-cms-form-field
+                    label="Brand Name"
+                    [required]="true"
+                    [control]="contentForm.controls.brandName"
+                    [submitted]="builderSubmitted()">
+                    <input class="cms-input" type="text" formControlName="brandName" />
+                  </app-cms-form-field>
+                } @else {
+                  <app-cms-form-field
+                    [label]="selectedSection()!.sectionType === 'contact' ? 'Form Title / Heading' : 'Heading'"
+                    [required]="isFieldRequired('heading')"
+                    [showOptional]="!isFieldRequired('heading')"
+                    [control]="contentForm.controls.heading"
+                    [submitted]="builderSubmitted()">
+                    <input class="cms-input" type="text" formControlName="heading" placeholder="Section main heading" />
+                  </app-cms-form-field>
+                }
+
+                @if (hasField('highlightWord')) {
+                  <app-cms-form-field
+                    label="Highlighted Word"
+                    [showOptional]="true"
+                    [control]="contentForm.controls.highlightWord">
+                    <input class="cms-input" type="text" formControlName="highlightWord" />
+                  </app-cms-form-field>
+                }
+
+                <app-cms-form-field
+                  label="Subheading"
+                  [showOptional]="true"
+                  [control]="contentForm.controls.subheading"
+                  [submitted]="builderSubmitted()">
+                  <textarea class="cms-textarea" rows="2" formControlName="subheading" placeholder="Supporting subtitle text"></textarea>
+                </app-cms-form-field>
+
+                <app-cms-form-field
+                  [label]="selectedSection()!.sectionType === 'about' ? 'Description' : 'Rich Text'"
+                  [required]="isFieldRequired('richText')"
+                  [showOptional]="!isFieldRequired('richText')"
+                  [control]="contentForm.controls.richText"
+                  [submitted]="builderSubmitted()">
+                  <div class="rich-btns" style="margin-bottom: 5px;">
+                    <button type="button" (click)="insertRichTextTag('b')"><b>B</b></button>
+                    <button type="button" (click)="insertRichTextTag('i')"><i>I</i></button>
+                    <button type="button" (click)="insertRichTextTag('h3')">H3</button>
+                    <button type="button" (click)="insertRichTextTag('ul')">List</button>
+                    <button type="button" (click)="insertRichTextTag('a')">Link</button>
+                  </div>
+                  <textarea class="cms-textarea" rows="4" formControlName="richText" placeholder="<p>Enter formatted HTML content...</p>"></textarea>
+                </app-cms-form-field>
+
+                @if (selectedSection()!.sectionType === 'contact') {
+                  <label class="chk-row">
+                    <input type="checkbox" formControlName="enableEmailContact" /> Enable Email Contact
+                  </label>
+                  <app-cms-form-field
+                    label="Contact Email"
+                    [required]="isFieldRequired('email')"
+                    [showOptional]="!isFieldRequired('email')"
+                    [control]="contentForm.controls.email"
+                    [submitted]="builderSubmitted()">
+                    <input class="cms-input" type="email" formControlName="email" placeholder="info@company.com" />
+                  </app-cms-form-field>
+                  <app-cms-form-field
+                    label="Phone"
+                    [showOptional]="true"
+                    [control]="contentForm.controls.phone"
+                    [submitted]="builderSubmitted()">
+                    <input class="cms-input" type="text" formControlName="phone" placeholder="+91-..." />
+                  </app-cms-form-field>
+                }
+
+                <app-cms-form-field
+                  label="Image Asset"
+                  [showOptional]="true"
+                  [control]="contentForm.controls.imageUrl"
+                  [submitted]="builderSubmitted()">
+                  <div class="media-picker-row">
+                    <input class="cms-input" type="text" formControlName="imageUrl" placeholder="/uploads/..." />
+                    <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openMediaPicker('imageUrl', 'Image')">Browse</button>
+                  </div>
+                  @if (contentForm.controls.imageUrl.value) {
+                    <img [src]="contentForm.controls.imageUrl.value" alt="Preview" class="field-preview-img" />
+                  }
+                </app-cms-form-field>
+
+                <app-cms-form-field
+                  label="Video Asset"
+                  [required]="isFieldRequired('videoUrl')"
+                  [showOptional]="!isFieldRequired('videoUrl')"
+                  [control]="contentForm.controls.videoUrl"
+                  [submitted]="builderSubmitted()">
+                  <div class="media-picker-row">
+                    <input class="cms-input" type="text" formControlName="videoUrl" placeholder="/uploads/..." />
+                    <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openMediaPicker('videoUrl', 'Video')">Browse</button>
+                  </div>
+                </app-cms-form-field>
+
+                @if (hasField('primaryButtonText') || hasField('buttonText') || hasField('ctaText') || selectedSection()!.sectionType === 'hero' || selectedSection()!.sectionType === 'custom') {
+                  <div class="two-col">
+                    <app-cms-form-field
+                      label="Button Label"
+                      [showOptional]="true"
+                      [control]="contentForm.controls.buttonText">
+                      <input class="cms-input" type="text" formControlName="buttonText" />
+                    </app-cms-form-field>
+                    <app-cms-form-field
+                      label="Button URL"
+                      [required]="isFieldRequired('buttonLink')"
+                      [showOptional]="!isFieldRequired('buttonLink')"
+                      [control]="contentForm.controls.buttonLink"
+                      [submitted]="builderSubmitted()">
+                      <input class="cms-input" type="text" formControlName="buttonLink" placeholder="/contactus" />
+                    </app-cms-form-field>
+                  </div>
+                }
+
+                @if (selectedSection()!.sectionType === 'hero') {
+                  <div class="two-col">
+                    <app-cms-form-field
+                      label="Secondary Btn"
+                      [showOptional]="true"
+                      [control]="contentForm.controls.secondaryButtonText">
+                      <input class="cms-input" type="text" formControlName="secondaryButtonText" />
+                    </app-cms-form-field>
+                    <app-cms-form-field
+                      label="Secondary URL"
+                      [required]="isFieldRequired('secondaryButtonLink')"
+                      [showOptional]="!isFieldRequired('secondaryButtonLink')"
+                      [control]="contentForm.controls.secondaryButtonLink"
+                      [submitted]="builderSubmitted()">
+                      <input class="cms-input" type="text" formControlName="secondaryButtonLink" placeholder="/services" />
+                    </app-cms-form-field>
+                  </div>
+                }
+
+                @if (itemsArrayKey) {
+                  <app-cms-form-field
+                    [label]="selectedSection()!.sectionType === 'gallery' ? 'Gallery Images (' + itemsArrayKey + ')' : 'Collection Items (' + itemsArrayKey + ')'"
+                    [required]="isFieldRequired('itemsJson')"
+                    [control]="contentForm.controls.itemsJson"
+                    [submitted]="builderSubmitted()">
+                    <textarea class="cms-textarea code-area" rows="8" formControlName="itemsJson"></textarea>
+                  </app-cms-form-field>
+                }
+              </form>
+            }
+
+            <!-- GROUPS 2-6: BACKGROUND, TYPOGRAPHY, LAYOUT, SPACING, EFFECTS -->
+            @if (sectionTab() === 'design') {
+              <form [formGroup]="designForm" class="accordion-stack" [class.cms-submitted]="builderSubmitted()">
+                <!-- 2. Background -->
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('background')">
+                    <span><app-cms-icon name="palette" [size]="15" /> Background</span>
+                    <app-cms-icon [name]="openGroups().background ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().background) {
+                    <div class="acc-body">
+                      <app-cms-form-field label="Fill Mode" [required]="true" [control]="designForm.controls.backgroundType">
+                        <select class="cms-select" formControlName="backgroundType">
+                          <option value="solid">Solid Color</option>
+                          <option value="gradient">Linear Gradient</option>
+                          <option value="image">Background Image</option>
+                          <option value="video">Background Video</option>
+                        </select>
+                      </app-cms-form-field>
+
+                      @if (designForm.controls.backgroundType.value === 'solid') {
+                        <app-cms-form-field
+                          label="Background Color"
+                          [required]="true"
+                          [control]="designForm.controls.backgroundColor"
+                          [submitted]="builderSubmitted()">
+                          <div class="color-row">
+                            <input type="color" [value]="designForm.controls.backgroundColor.value" (input)="designForm.controls.backgroundColor.setValue($any($event.target).value)" />
+                            <input class="cms-input" type="text" formControlName="backgroundColor" />
+                          </div>
+                        </app-cms-form-field>
+                      }
+
+                      @if (designForm.controls.backgroundType.value === 'gradient') {
+                        <div class="two-col">
+                          <app-cms-form-field label="From" [required]="true" [control]="designForm.controls.gradientFrom" [submitted]="builderSubmitted()">
+                            <input type="color" formControlName="gradientFrom" />
+                          </app-cms-form-field>
+                          <app-cms-form-field label="To" [required]="true" [control]="designForm.controls.gradientTo" [submitted]="builderSubmitted()">
+                            <input type="color" formControlName="gradientTo" />
+                          </app-cms-form-field>
+                        </div>
+                        <app-cms-form-field [label]="'Gradient Angle (' + designForm.controls.gradientAngle.value + '°)'" [control]="designForm.controls.gradientAngle">
+                          <input type="range" min="0" max="360" step="15" formControlName="gradientAngle" />
+                        </app-cms-form-field>
+                      }
+
+                      @if (designForm.controls.backgroundType.value === 'image') {
+                        <app-cms-form-field
+                          label="Background Image"
+                          [required]="true"
+                          [control]="designForm.controls.backgroundImageUrl"
+                          [submitted]="builderSubmitted()">
+                          <div class="media-picker-row">
+                            <input class="cms-input" type="text" formControlName="backgroundImageUrl" />
+                            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openMediaPicker('style.backgroundImageUrl', 'Image')">Pick</button>
+                          </div>
+                        </app-cms-form-field>
+                      }
+
+                      @if (designForm.controls.backgroundType.value === 'video') {
+                        <app-cms-form-field
+                          label="Background Video"
+                          [required]="true"
+                          [control]="designForm.controls.backgroundVideoUrl"
+                          [submitted]="builderSubmitted()">
+                          <div class="media-picker-row">
+                            <input class="cms-input" type="text" formControlName="backgroundVideoUrl" />
+                            <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" (click)="openMediaPicker('style.backgroundVideoUrl', 'Video')">Pick</button>
+                          </div>
+                        </app-cms-form-field>
+                      }
+
+                      @if (designForm.controls.backgroundType.value === 'image' || designForm.controls.backgroundType.value === 'video') {
+                        <div class="two-col">
+                          <app-cms-form-field label="Overlay Color" [control]="designForm.controls.overlayColor">
+                            <input type="color" formControlName="overlayColor" />
+                          </app-cms-form-field>
+                          <app-cms-form-field [label]="'Opacity (' + designForm.controls.overlayOpacity.value + ')'" [control]="designForm.controls.overlayOpacity">
+                            <input type="range" min="0" max="0.95" step="0.05" formControlName="overlayOpacity" />
+                          </app-cms-form-field>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- 3. Typography -->
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('typography')">
+                    <span><app-cms-icon name="type" [size]="15" /> Typography</span>
+                    <app-cms-icon [name]="openGroups().typography ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().typography) {
+                    <div class="acc-body">
+                      <div class="two-col">
+                        <app-cms-form-field label="Font Family" [required]="true" [control]="designForm.controls.fontFamily" [submitted]="builderSubmitted()">
+                          <select class="cms-select" formControlName="fontFamily">
+                            <option value="Poppins">Poppins</option>
+                            <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                            <option value="Inter">Inter</option>
+                            <option value="Roboto">Roboto</option>
+                            <option value="Georgia">Georgia</option>
+                          </select>
+                        </app-cms-form-field>
+                        <app-cms-form-field label="Font Size" [showOptional]="true" [control]="designForm.controls.fontSize" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="fontSize" placeholder="16px" />
+                        </app-cms-form-field>
+                      </div>
+                      <div class="two-col">
+                        <app-cms-form-field label="Heading Color" [control]="designForm.controls.headingColor" [submitted]="builderSubmitted()">
+                          <div class="color-row">
+                            <input type="color" [value]="designForm.controls.headingColor.value" (input)="designForm.controls.headingColor.setValue($any($event.target).value)" />
+                            <input class="cms-input" type="text" formControlName="headingColor" />
+                          </div>
+                        </app-cms-form-field>
+                        <app-cms-form-field label="Body Color" [control]="designForm.controls.textColor" [submitted]="builderSubmitted()">
+                          <div class="color-row">
+                            <input type="color" [value]="designForm.controls.textColor.value" (input)="designForm.controls.textColor.setValue($any($event.target).value)" />
+                            <input class="cms-input" type="text" formControlName="textColor" />
+                          </div>
+                        </app-cms-form-field>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <!-- 4. Layout -->
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('layout')">
+                    <span><app-cms-icon name="layout" [size]="15" /> Layout</span>
+                    <app-cms-icon [name]="openGroups().layout ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().layout) {
+                    <div class="acc-body">
+                      <div class="cms-field">
+                        <label class="cms-field-label">Text Alignment</label>
+                        <div class="seg-control">
+                          <button type="button" [class.active]="designForm.controls.textAlign.value === 'left'" (click)="designForm.controls.textAlign.setValue('left')">Left</button>
+                          <button type="button" [class.active]="designForm.controls.textAlign.value === 'center'" (click)="designForm.controls.textAlign.setValue('center')">Center</button>
+                          <button type="button" [class.active]="designForm.controls.textAlign.value === 'right'" (click)="designForm.controls.textAlign.setValue('right')">Right</button>
+                        </div>
+                      </div>
+                      <div class="two-col">
+                        <app-cms-form-field label="Max Width" [showOptional]="true" [control]="designForm.controls.maxWidth" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="maxWidth" placeholder="1280px" />
+                        </app-cms-form-field>
+                        <app-cms-form-field label="Min Height" [showOptional]="true" [control]="designForm.controls.minHeight" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="minHeight" placeholder="auto" />
+                        </app-cms-form-field>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <!-- 5. Spacing -->
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('spacing')">
+                    <span><app-cms-icon name="sliders" [size]="15" /> Spacing</span>
+                    <app-cms-icon [name]="openGroups().spacing ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().spacing) {
+                    <div class="acc-body">
+                      <app-cms-form-field [label]="'Padding Top (' + designForm.controls.paddingTop.value + ')'" [control]="designForm.controls.paddingTop">
+                        <input type="range" min="0" max="160" step="4" [ngModel]="parsePx(designForm.controls.paddingTop.value, 64)" [ngModelOptions]="{standalone: true}" (ngModelChange)="setPxProp('paddingTop', $event)" />
+                      </app-cms-form-field>
+                      <app-cms-form-field [label]="'Padding Bottom (' + designForm.controls.paddingBottom.value + ')'" [control]="designForm.controls.paddingBottom">
+                        <input type="range" min="0" max="160" step="4" [ngModel]="parsePx(designForm.controls.paddingBottom.value, 64)" [ngModelOptions]="{standalone: true}" (ngModelChange)="setPxProp('paddingBottom', $event)" />
+                      </app-cms-form-field>
+                      <div class="two-col">
+                        <app-cms-form-field label="Padding Left" [control]="designForm.controls.paddingLeft" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="paddingLeft" />
+                        </app-cms-form-field>
+                        <app-cms-form-field label="Padding Right" [control]="designForm.controls.paddingRight" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="paddingRight" />
+                        </app-cms-form-field>
+                      </div>
+                      <div class="two-col">
+                        <app-cms-form-field label="Margin Top" [control]="designForm.controls.marginTop" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="marginTop" />
+                        </app-cms-form-field>
+                        <app-cms-form-field label="Margin Bottom" [control]="designForm.controls.marginBottom" [submitted]="builderSubmitted()">
+                          <input class="cms-input" type="text" formControlName="marginBottom" />
+                        </app-cms-form-field>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                <!-- 6. Effects -->
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('effects')">
+                    <span><app-cms-icon name="sparkles" [size]="15" /> Effects &amp; Borders</span>
+                    <app-cms-icon [name]="openGroups().effects ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().effects) {
+                    <div class="acc-body">
+                      <app-cms-form-field [label]="'Border Radius (' + designForm.controls.borderRadius.value + ')'" [control]="designForm.controls.borderRadius">
+                        <input type="range" min="0" max="48" step="2" [ngModel]="parsePx(designForm.controls.borderRadius.value, 0)" [ngModelOptions]="{standalone: true}" (ngModelChange)="setPxProp('borderRadius', $event)" />
+                      </app-cms-form-field>
+                      <app-cms-form-field label="Box Shadow Preset" [control]="designForm.controls.boxShadow">
+                        <select class="cms-select" formControlName="boxShadow">
+                          <option value="none">None</option>
+                          <option value="0 8px 24px rgba(15,23,42,0.08)">Subtle Card Shadow</option>
+                          <option value="0 20px 50px rgba(15,23,42,0.16)">Elevated Shadow</option>
+                        </select>
+                      </app-cms-form-field>
+                    </div>
+                  }
+                </div>
+              </form>
+            }
+
+            <!-- GROUPS 7-8: ANIMATION & RESPONSIVE -->
+            @if (sectionTab() === 'motion') {
+              <form [formGroup]="motionForm" class="accordion-stack" [class.cms-submitted]="builderSubmitted()">
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('animation')">
+                    <span><app-cms-icon name="sparkles" [size]="15" /> Entrance &amp; Hover Animations</span>
+                    <app-cms-icon [name]="openGroups().animation ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().animation) {
+                    <div class="acc-body">
+                      <app-cms-form-field label="Entrance Animation" [control]="motionForm.controls.entranceAnimation">
+                        <select class="cms-select" formControlName="entranceAnimation">
+                          <option value="none">None</option>
+                          <option value="fade-up">Fade Up</option>
+                          <option value="fade-down">Fade Down</option>
+                          <option value="fade-left">Fade Left</option>
+                          <option value="fade-right">Fade Right</option>
+                          <option value="zoom-in">Zoom In</option>
+                          <option value="slide-up">Slide Up</option>
+                        </select>
+                      </app-cms-form-field>
+                      <app-cms-form-field label="Hover Effect" [control]="motionForm.controls.hoverAnimation">
+                        <select class="cms-select" formControlName="hoverAnimation">
+                          <option value="none">None</option>
+                          <option value="lift">Lift Up</option>
+                          <option value="scale">Subtle Scale</option>
+                          <option value="glow">Soft Glow</option>
+                        </select>
+                      </app-cms-form-field>
+                      <app-cms-form-field [label]="'Duration (' + motionForm.controls.durationMs.value + ' ms)'" [control]="motionForm.controls.durationMs" [submitted]="builderSubmitted()">
+                        <input type="range" min="150" max="1500" step="50" formControlName="durationMs" />
+                      </app-cms-form-field>
+                      <app-cms-form-field [label]="'Delay (' + motionForm.controls.delayMs.value + ' ms)'" [control]="motionForm.controls.delayMs" [submitted]="builderSubmitted()">
+                        <input type="range" min="0" max="800" step="50" formControlName="delayMs" />
+                      </app-cms-form-field>
+                    </div>
+                  }
+                </div>
+
+                <div class="acc-group">
+                  <button type="button" class="acc-trigger" (click)="toggleGroup('responsive')">
+                    <span><app-cms-icon name="desktop" [size]="15" /> Responsive Overrides</span>
+                    <app-cms-icon [name]="openGroups().responsive ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                  </button>
+                  @if (openGroups().responsive) {
+                    <div class="acc-body">
+                      <div class="device-box">
+                        <strong>Desktop</strong>
+                        <div class="two-col">
+                          <app-cms-form-field label="Columns" [control]="motionForm.controls.desktopColumns" [submitted]="builderSubmitted()">
+                            <input class="cms-input" type="number" min="1" max="4" formControlName="desktopColumns" />
+                          </app-cms-form-field>
+                          <label class="chk-row"><input type="checkbox" formControlName="desktopHidden" /> Hide</label>
+                        </div>
+                      </div>
+
+                      <div class="device-box">
+                        <strong>Tablet</strong>
+                        <div class="two-col">
+                          <app-cms-form-field label="Columns" [control]="motionForm.controls.tabletColumns" [submitted]="builderSubmitted()">
+                            <input class="cms-input" type="number" min="1" max="3" formControlName="tabletColumns" />
+                          </app-cms-form-field>
+                          <label class="chk-row"><input type="checkbox" formControlName="tabletHidden" /> Hide</label>
+                        </div>
+                      </div>
+
+                      <div class="device-box">
+                        <strong>Mobile</strong>
+                        <div class="two-col">
+                          <app-cms-form-field label="Columns" [control]="motionForm.controls.mobileColumns" [submitted]="builderSubmitted()">
+                            <input class="cms-input" type="number" min="1" max="2" formControlName="mobileColumns" />
+                          </app-cms-form-field>
+                          <label class="chk-row"><input type="checkbox" formControlName="mobileHidden" /> Hide</label>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </form>
+            }
+          }
+        </div>
+      }
+
+      <!-- PAGE & SEO MODE -->
+      @if (inspectorMode() === 'page' && page()) {
+        <div class="inspector-body">
+          <form [formGroup]="pageForm" class="config-stack" [class.cms-submitted]="builderSubmitted()">
+            <app-cms-form-field label="Page Name" [required]="true" [control]="pageForm.controls.pageName" [submitted]="builderSubmitted()">
+              <input class="cms-input" type="text" formControlName="pageName" />
+            </app-cms-form-field>
+
+            <app-cms-form-field label="Page Slug" [required]="true" [control]="pageForm.controls.slug" [submitted]="builderSubmitted()" [hint]="slugMsg()">
+              <input class="cms-input" type="text" formControlName="slug" (input)="checkPageSlug()" />
+            </app-cms-form-field>
+
+            <app-cms-form-field label="Page Title" [required]="true" [control]="pageForm.controls.pageTitle" [submitted]="builderSubmitted()">
+              <input class="cms-input" type="text" formControlName="pageTitle" />
+            </app-cms-form-field>
+
+            <app-cms-form-field label="Meta Title" [showOptional]="true" [control]="pageForm.controls.metaTitle" [submitted]="builderSubmitted()">
+              <input class="cms-input" type="text" formControlName="metaTitle" />
+            </app-cms-form-field>
+
+            <app-cms-form-field label="Meta Description" [showOptional]="true" [control]="pageForm.controls.metaDescription" [submitted]="builderSubmitted()">
+              <textarea class="cms-textarea" rows="3" formControlName="metaDescription"></textarea>
+            </app-cms-form-field>
+
+            <app-cms-form-field label="Meta Keywords" [showOptional]="true" [control]="pageForm.controls.metaKeywords" [submitted]="builderSubmitted()">
+              <input class="cms-input" type="text" formControlName="metaKeywords" />
+            </app-cms-form-field>
+
+            <label class="chk-row"><input type="checkbox" formControlName="showHeader" /> Show Global Site Header</label>
+            <label class="chk-row"><input type="checkbox" formControlName="showFooter" /> Show Global Site Footer</label>
+          </form>
+        </div>
+      }
+    </aside>
+  </div>
+
+  <!-- Save as Reusable Template Modal -->
+  @if (showTemplateModal()) {
+    <div class="cms-modal-root modal-backdrop" (click)="showTemplateModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <div>
+            <h3>Save Section as Template</h3>
+            <p>Save this configured section so you can reuse it across other pages.</p>
+          </div>
+          <button type="button" class="close-btn" (click)="showTemplateModal.set(false)">
+            <app-cms-icon name="close" [size]="18" />
+          </button>
+        </div>
+
+        <form [formGroup]="templateForm" (ngSubmit)="submitSaveTemplate()" [class.cms-submitted]="templateSubmitted()" class="config-stack">
+          <app-cms-form-field label="Template Name" [required]="true" [control]="templateForm.controls.name" [submitted]="templateSubmitted()">
+            <input class="cms-input" type="text" formControlName="name" placeholder="e.g. Dark Gradient Hero" />
+          </app-cms-form-field>
+
+          <app-cms-form-field label="Category" [required]="true" [control]="templateForm.controls.category" [submitted]="templateSubmitted()">
+            <input class="cms-input" type="text" formControlName="category" placeholder="Hero / Business / Custom" />
+          </app-cms-form-field>
+
+          <app-cms-form-field label="Description" [showOptional]="true" [control]="templateForm.controls.description" [submitted]="templateSubmitted()">
+            <textarea class="cms-textarea" rows="2" formControlName="description" placeholder="Brief summary of when to use this template..."></textarea>
+          </app-cms-form-field>
+
+          @if (templateError()) {
+            <div class="cms-alert is-error" role="alert"><app-cms-icon name="alert" [size]="15" /> <span>{{ templateError() }}</span></div>
+          }
+
+          <div class="modal-actions">
+            <button type="button" class="cms-btn cms-btn-secondary" (click)="showTemplateModal.set(false)">Cancel</button>
+            <button type="submit" class="cms-btn cms-btn-primary" [disabled]="savingTemplate()">
+              {{ savingTemplate() ? 'Saving...' : 'Save Template' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (mediaPickerTarget()) {
+    <app-media-picker-modal
+      [initialType]="mediaPickerTarget()!.type"
+      (selected)="onMediaSelected($event)"
+      (closed)="mediaPickerTarget.set(null)" />
+  }
+</div>

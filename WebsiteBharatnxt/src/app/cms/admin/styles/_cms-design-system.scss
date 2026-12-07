@@ -1,0 +1,376 @@
+/* ==========================================================================
+   BharatNXT CMS Admin Design System Tokens & Shared Primitives
+   Scoped to .cms-admin-root & .cms-modal-root so public pages stay untouched.
+   ========================================================================== */
+
+:root {
+  --cms-primary: #4f46e5;
+  --cms-primary-hover: #4338ca;
+  --cms-primary-soft: rgba(79, 70, 229, 0.1);
+  --cms-secondary: #ff9933;
+  --cms-secondary-soft: rgba(255, 153, 51, 0.14);
+
+  --cms-bg: #f4f6fb;
+  --cms-surface: #ffffff;
+  --cms-surface-subtle: #f8fafc;
+  --cms-surface-hover: #f1f5f9;
+  --cms-sidebar-bg: #0b1120;
+  --cms-sidebar-surface: #131c31;
+  --cms-sidebar-border: rgba(148, 163, 184, 0.14);
+
+  --cms-text: #0f172a;
+  --cms-text-secondary: #475569;
+  --cms-text-muted: #64748b;
+  --cms-border: #e2e8f0;
+  --cms-border-strong: #cbd5e1;
+
+  --cms-success: #16a34a;
+  --cms-success-soft: #dcfce7;
+  --cms-warning: #d97706;
+  --cms-warning-soft: #fef3c7;
+  --cms-danger: #dc2626;
+  --cms-danger-soft: #fee2e2;
+
+  --cms-radius-sm: 8px;
+  --cms-radius-md: 12px;
+  --cms-radius-lg: 16px;
+  --cms-radius-xl: 20px;
+
+  --cms-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --cms-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+  --cms-shadow-md: 0 12px 28px rgba(15, 23, 42, 0.08);
+  --cms-shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.18);
+
+  --cms-font-sans: 'Plus Jakarta Sans', 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --cms-transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cms-admin-root,
+.cms-modal-root {
+  font-family: var(--cms-font-sans);
+  color: var(--cms-text);
+  -webkit-font-smoothing: antialiased;
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Shared CMS Admin Primitives */
+.cms-page-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: cmsPanelEnter 220ms ease both;
+}
+
+.cms-page-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cms-page-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cms-text);
+}
+
+.cms-page-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--cms-text-muted);
+}
+
+.cms-card {
+  background: var(--cms-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-lg);
+  box-shadow: var(--cms-shadow-sm);
+  transition: box-shadow var(--cms-transition), border-color var(--cms-transition), transform var(--cms-transition);
+}
+
+.cms-card-hover:hover {
+  box-shadow: var(--cms-shadow-md);
+  border-color: var(--cms-border-strong);
+  transform: translateY(-2px);
+}
+
+.cms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--cms-radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--cms-transition), border-color var(--cms-transition), box-shadow var(--cms-transition), transform var(--cms-transition);
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+}
+
+.cms-btn-primary {
+  background: linear-gradient(135deg, var(--cms-primary), #6366f1);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--cms-primary-hover), var(--cms-primary));
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.34);
+  }
+}
+
+.cms-btn-secondary {
+  background: var(--cms-surface);
+  border-color: var(--cms-border-strong);
+  color: var(--cms-text);
+
+  &:hover:not(:disabled) {
+    background: var(--cms-surface-hover);
+  }
+}
+
+.cms-btn-accent {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.28);
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38);
+  }
+}
+
+.cms-btn-danger {
+  background: var(--cms-surface);
+  border-color: #fecaca;
+  color: var(--cms-danger);
+
+  &:hover:not(:disabled) {
+    background: var(--cms-danger-soft);
+  }
+}
+
+.cms-btn-sm {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  border-radius: 7px;
+}
+
+.cms-input,
+.cms-select,
+.cms-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--cms-border-strong);
+  border-radius: var(--cms-radius-sm);
+  background: var(--cms-surface);
+  color: var(--cms-text);
+  font-size: 0.875rem;
+  transition: border-color var(--cms-transition), box-shadow var(--cms-transition);
+
+  &:focus {
+    outline: none;
+    border-color: var(--cms-primary);
+    box-shadow: 0 0 0 3px var(--cms-primary-soft);
+  }
+}
+
+.cms-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > label,
+  .cms-field-label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cms-text-secondary);
+  }
+
+  .cms-field-hint {
+    font-size: 0.75rem;
+    color: var(--cms-text-muted);
+  }
+
+  &.has-error .cms-input,
+  &.has-error .cms-select,
+  &.has-error .cms-textarea {
+    border-color: var(--cms-danger);
+    background: #fffafb;
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+  }
+}
+
+.cms-req-star {
+  color: var(--cms-danger);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.cms-opt-tag {
+  color: var(--cms-text-muted);
+  font-size: 0.73rem;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.cms-field-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cms-danger);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.3;
+  animation: cmsPanelEnter 140ms ease both;
+}
+
+.cms-submitted .ng-invalid.cms-input,
+.cms-submitted .ng-invalid.cms-select,
+.cms-submitted .ng-invalid.cms-textarea {
+  border-color: var(--cms-danger);
+}
+
+.cms-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--cms-surface-hover);
+  color: var(--cms-text-secondary);
+
+  &.is-published,
+  &.is-success {
+    background: var(--cms-success-soft);
+    color: #166534;
+  }
+
+  &.is-draft,
+  &.is-warning {
+    background: var(--cms-warning-soft);
+    color: #92400e;
+  }
+
+  &.is-danger {
+    background: var(--cms-danger-soft);
+    color: #b91c1c;
+  }
+
+  &.is-primary {
+    background: var(--cms-primary-soft);
+    color: var(--cms-primary);
+  }
+}
+
+.cms-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--cms-radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: cmsPanelEnter 180ms ease both;
+
+  &.is-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+  }
+
+  &.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+}
+
+.cms-skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  border-radius: var(--cms-radius-sm);
+  animation: cmsShimmer 1.4s infinite linear;
+}
+
+.cms-empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--cms-text-muted);
+
+  h3 {
+    margin: 0;
+    color: var(--cms-text);
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0;
+    max-width: 420px;
+    font-size: 0.88rem;
+  }
+}
+
+@keyframes cmsPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cmsShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-admin-root *,
+  .cms-modal-root * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

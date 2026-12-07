@@ -1,0 +1,378 @@
+<section class="hero-section">
+  <!-- Interactive Mouse Spotlight -->
+  <div class="hero-spotlight" [style.left.px]="mouseX()" [style.top.px]="mouseY()"></div>
+  
+  <!-- Parallax Orbs -->
+  <div class="glow-orb orb-saffron" [style.transform]="'translate(' + (mouseX() * 0.02) + 'px, ' + (mouseY() * 0.02) + 'px)'"></div>
+  <div class="glow-orb orb-purple" [style.transform]="'translate(' + (mouseX() * -0.02) + 'px, ' + (mouseY() * -0.02) + 'px)'"></div>
+
+  <div class="hero-container">
+    <div class="hero-content">
+      <div class="badge animate-top">
+        🚀 Trusted by 20,000+ Indian Businesses
+      </div>
+
+      <h1 class="hero-title animate-left">
+        <span class="highlight typing-effect">Business</span><br />
+        Setup Made Easy
+      </h1>
+
+      <p class="hero-description animate-left-delay">
+        Private Limited, LLP, MSME, FSSAI & more — start your dream business
+        with expert support.
+      </p>
+
+      <div class="hero-actions animate-bottom">
+        <button class="hero-btn primary-btn">
+          Talk to Expert
+          <span class="btn-arrow">&rarr;</span>
+        </button>
+        <button class="hero-btn secondary-btn">View Services</button>
+      </div>
+
+      <div class="hero-stats animate-bottom-delay">
+        <div class="stat-card">
+          <h3>20K+</h3>
+          <p>Businesses</p>
+        </div>
+        <div class="stat-card">
+          <h3>5+</h3>
+          <p>Years Experience</p>
+        </div>
+        <div class="stat-card">
+          <h3>98%</h3>
+          <p>Success Rate</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-image-wrapper scene-3d-perspective">
+      <div class="bg-shape shadow-pulse"></div>
+      <div class="circle-ring orbit-rotate"></div>
+      <div class="dots-pattern grid-pulse"></div>
+
+      <div class="bubble-stream-container">
+        <div class="glass-bubble bubble-1"></div>
+        <div class="glass-bubble bubble-2"></div>
+        <div class="glass-bubble bubble-3"></div>
+        <div class="glass-bubble bubble-4"></div>
+        <div class="glass-bubble bubble-5"></div>
+      </div>
+
+      <div class="handshake-vector-container">
+        <div class="wave-energy-stream saffron-stream"></div>
+        <div class="wave-energy-stream purple-stream"></div>
+
+        <svg class="handshake-svg-element" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#b841ca" stop-opacity="0.25" />
+              <stop offset="60%" stop-color="#1a73e8" stop-opacity="0.05" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="lineGradLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f4513b" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#b841ca" stop-opacity="0.9" />
+            </linearGradient>
+            <linearGradient id="lineGradRight" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1a73e8" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#2e9d1e" stop-opacity="0.9" />
+            </linearGradient>
+            <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <circle cx="400" cy="225" r="280" fill="url(#coreGlow)" />
+          <g stroke-linecap="round" opacity="0.85">
+            <circle cx="400" cy="225" r="110" fill="none" stroke="#e5e7eb" stroke-width="1.5" stroke-dasharray="6 6" />
+            <circle cx="400" cy="225" r="180" fill="none" stroke="#f3f4f6" stroke-width="1" />
+            <path d="M 120,150 L 260,200 L 400,225" fill="none" stroke="url(#lineGradLeft)" stroke-width="2.5" />
+            <path d="M 160,320 L 260,200 L 330,130" fill="none" stroke="url(#lineGradLeft)" stroke-width="1.5" />
+            <path d="M 260,200 L 370,310" fill="none" stroke="#b841ca" stroke-width="2" opacity="0.4" />
+            <path d="M 680,150 L 540,250 L 400,225" fill="none" stroke="url(#lineGradRight)" stroke-width="2.5" />
+            <path d="M 640,320 L 540,250 L 470,120" fill="none" stroke="url(#lineGradRight)" stroke-width="1.5" />
+            <path d="M 540,250 L 430,330" fill="none" stroke="#1a73e8" stroke-width="2" opacity="0.4" />
+            <line x1="330" y1="130" x2="470" y2="120" stroke="#e5e7eb" stroke-width="1.5" stroke-dasharray="4 4" />
+          </g>
+          <g filter="url(#softGlow)">
+            <circle cx="400" cy="225" r="16" fill="#ffffff" stroke="#b841ca" stroke-width="5" />
+            <circle cx="400" cy="225" r="6" fill="#1e1b4b" />
+            <circle cx="260" cy="200" r="10" fill="#f4513b" />
+            <circle cx="260" cy="200" r="4" fill="#ffffff" />
+            <circle cx="540" cy="250" r="12" fill="#1a73e8" />
+            <circle cx="540" cy="250" r="5" fill="#ffffff" />
+            <circle cx="330" cy="130" r="7" fill="#2e9d1e" />
+            <circle cx="470" cy="120" r="8" fill="#f2a115" />
+            <circle cx="370" cy="310" r="6" fill="#e964f7" />
+            <circle cx="430" cy="330" r="9" fill="#b841ca" />
+          </g>
+          <g opacity="0.6">
+            <circle cx="200" cy="120" r="3" fill="#e5e7eb" />
+            <circle cx="600" cy="100" r="2.5" fill="#e5e7eb" />
+            <circle cx="290" cy="280" r="3.5" fill="#f3f4f6" />
+            <circle cx="500" cy="290" r="2" fill="#e5e7eb" />
+            <circle cx="150" cy="240" r="4" fill="#f9fafb" />
+            <circle cx="650" cy="220" r="3" fill="#f9fafb" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="experience-card floating-card bounce-slow">
+        <div class="exp-icon">🏆</div>
+        <h3>5+</h3>
+        <p>Years <br />Experience</p>
+      </div>
+
+      <div class="slider-card floating-card position-bottom-bar slide-shimmer">
+        <div class="slider-top"></div>
+        <div class="slider-line">
+          <span></span>
+        </div>
+      </div>
+
+      <div class="review-card floating-card bounce-delayed">
+        <div class="quote">❝</div>
+        <p>Bharat sa Saffron and beauty our particle Saffron pulse.</p>
+      </div>
+
+      <div class="star-shape spin-cosmic">✦</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="about-section" #aboutSection>
+  <div class="about-container">
+    <div class="about-video-wrapper">
+      <div class="video-glow"></div>
+      <video #videoPlayer class="about-video" autoplay muted loop playsinline preload="auto" webkit-playsinline>
+        <source src="assets/HomeVideo.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <div class="about-content">
+      <span class="about-tag">About Us</span>
+      <h2 class="about-title">
+        Various Services That You Can Get
+        <span>In Our Company</span>
+      </h2>
+      <p class="about-description">
+        BharatNXT Wave is a consulting firm dedicated to helping
+        small startups and MSMEs in INDIA to achieve their full
+        potential.
+      </p>
+      <p class="about-description second">
+        We understand the multiple challenges faced by entrepreneurs
+        and growing businesses, and our mission is to provide
+        comprehensive solutions that simplify their journey toward
+        success.
+      </p>
+      <button class="about-btn">
+        Explore More
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- STATS SECTION (FIXED BACKGROUND & ANIMATIONS) -->
+<section class="stats-container" #statsSection>
+  <div class="stats-header">
+    <h2>Tailored solutions to simplify your startup and MSME journey.</h2>
+    <h2>Together, let's build a brighter future for Indian businesses.</h2>
+  </div>
+
+  <div class="stats-grid">
+    @for (item of stats; track item.label) {
+      <div class="stat-card">
+        <h1 [ngClass]="item.colorClass">
+          @if (item.target >= 1000) {
+            {{ item.current | number }}{{ item.suffix }}
+          } @else {
+            {{ item.current }}{{ item.suffix }}
+          }
+        </h1>
+        <p class="stat-label">{{ item.label }}</p>
+        @if (item.subLabel) {
+          <p class="stat-sublabel">{{ item.subLabel }}</p>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Partner Ecosystem Circular Section -->
+<section class="partner-slider-section" #partnerSection>
+  <div class="slider-title">
+    <span class="tagline">Trusted By</span>
+    <h2>Our <span class="highlight">Partners</span></h2>
+    <div class="title-underline"></div>
+  </div>
+
+  <div class="logo-slider-viewport">
+    <div class="logo-slide-track">
+      <!-- First Set -->
+      <div class="slide-badge"><img src="assets/razorpay.png" alt="Razorpay"></div>
+      <div class="slide-badge"><img src="assets/hdfc.png" alt="HDFC Bank"></div>
+      <div class="slide-badge"><img src="assets/cashfree.jpg" alt="Cashfree Payments"></div>
+      <div class="slide-badge"><img src="assets/tata.png" alt="Tata Tele"></div>
+      <div class="slide-badge"><img src="assets/imi.png" alt="IMI Kolkata"></div>
+      <div class="slide-badge"><img src="assets/nif.png" alt="NIFientreC"></div>
+
+      <!-- Duplicate Set for Seamless Loop -->
+      <div class="slide-badge"><img src="assets/razorpay.png" alt="Razorpay"></div>
+      <div class="slide-badge"><img src="assets/hdfc.png" alt="HDFC Bank"></div>
+      <div class="slide-badge"><img src="assets/cashfree.jpg" alt="Cashfree Payments"></div>
+      <div class="slide-badge"><img src="assets/tata.png" alt="Tata Tele"></div>
+      <div class="slide-badge"><img src="assets/imi.png" alt="IMI Kolkata"></div>
+      <div class="slide-badge"><img src="assets/nif.png" alt="NIFientreC"></div>
+    </div>
+  </div>
+</section>
+
+<section class="why-choose-section" #whyChooseSection>
+  <div class="section-header">
+    <span class="tagline">Let's Know</span>
+    <h2 class="main-title">WHY CHOOSE <span class="highlight">BHARATNXT WAVE</span></h2>
+    <p class="section-subtitle">Empowering Indian startups with world-class consultation and seamless execution.</p>
+  </div>
+
+  <div class="content-grid">
+    <!-- LEFT: FULL IMAGE SHOWCASE -->
+    <div class="image-showcase">
+      <div class="showcase-glow"></div>
+      <div class="image-grid">
+        <div class="grid-item item-1">
+          <img src="assets/business1.jpg" alt="Business Strategy">
+          <div class="img-overlay"></div>
+        </div>
+        <div class="grid-item item-2">
+          <img src="assets/business 2.jpg" alt="Team Discussion">
+          <div class="img-overlay"></div>
+        </div>
+        <div class="grid-item item-3">
+          <img src="assets/business 3.jpg" alt="Client Meeting">
+          <div class="img-overlay"></div>
+        </div>
+        <div class="grid-item item-4">
+          <img src="assets/business 4.jpg" alt="Success Celebration">
+          <div class="img-overlay"></div>
+        </div>
+      </div>
+      
+      <!-- Floating Glass Stats Card -->
+      <div class="floating-stat-card">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-info">
+          <h4>98%</h4>
+          <p>Client Satisfaction</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: ANIMATED FEATURE LIST -->
+    <div class="features-list">
+      <div class="feature-item item-1">
+        <div class="icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </div>
+        <div class="text-content">
+          <h3>Deep Market Understanding</h3>
+          <p>Deep understanding of Indian MSME challenges and market dynamics.</p>
+        </div>
+      </div>
+
+      <div class="feature-item item-2">
+        <div class="icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+            <line x1="16" y1="8" x2="2" y2="22" />
+            <line x1="17.5" y1="15" x2="9" y2="15" />
+          </svg>
+        </div>
+        <div class="text-content">
+          <h3>Tailored Solutions</h3>
+          <p>Customized, actionable strategies designed specifically for your growth.</p>
+        </div>
+      </div>
+
+      <div class="feature-item item-3">
+        <div class="icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </div>
+        <div class="text-content">
+          <h3>Expert Consultants</h3>
+          <p>A dedicated team of experienced professionals guiding you at every step.</p>
+        </div>
+      </div>
+
+      <div class="feature-item item-4">
+        <div class="icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+        </div>
+        <div class="text-content">
+          <h3>Commitment to Success</h3>
+          <p>We don't just consult; we partner with you to ensure long-term success.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonial-section" #testimonialSection>
+  <div class="testimonial-container">
+    <div class="testimonial-left-block">
+      <h2 class="section-title">What People say about us</h2>
+
+      <div class="testimonial-card-wrapper">
+        @for (item of testimonials; track item.author; let i = $index) {
+          <div class="testimonial-card" [class.active]="i === currentIndex()">
+            <p class="testimonial-text">{{ item.text }}</p>
+            <div class="card-footer-divider"></div>
+            <div class="card-bottom-row">
+              <div class="author-info">
+                <div class="star-rating">
+                  @for (star of [1,2,3,4,5]; track star) {
+                    <span class="star">&#9733;</span>
+                  }
+                </div>
+                <h3 class="author-name">{{ item.author }}</h3>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="slider-controls">
+          <button type="button" class="control-btn" (click)="manualPrev()" aria-label="Previous slide">
+            <i class="fas fa-chevron-left">&larr;</i>
+          </button>
+          <button type="button" class="control-btn" (click)="manualNext()" aria-label="Next slide">
+            <i class="fas fa-chevron-right">&rarr;</i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial-right-block">
+      <div class="purple-backdrop-shape">
+        <svg class="abstract-waves" viewBox="0 0 100 100" fill="none">
+          <path d="M0,50 Q25,30 50,50 T100,50" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+          <path d="M0,60 Q25,40 50,60 T100,60" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
+        </svg>
+      </div>
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600"
+        alt="Smiling Professional Entrepreneur" class="speaker-hero-img" />
+    </div>
+  </div>
+</section>

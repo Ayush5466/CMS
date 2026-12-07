@@ -1,0 +1,297 @@
+<div class="nidhi-container">
+  <!-- Hero Section with Image Overlay -->
+  <section class="hero-section" [@fadeInDown]>
+    <div class="hero-background">
+      <img src="https://images.unsplash.com/photo-1579621970795-87facc2f976d?w=1920&q=80" 
+           alt="Nidhi Company Finance" 
+           class="hero-bg-image">
+      <div class="hero-overlay"></div>
+      <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+      </div>
+    </div>
+    
+    <div class="container">
+      <div class="hero-content-wrapper">
+        <div class="hero-text-content" [@fadeInLeft]>
+          <div class="badge">
+            <span class="badge-icon">💰</span>
+            <span>Mutual Benefit Company</span>
+          </div>
+          
+          <h1 class="hero-title">
+            Nidhi Company
+            <span class="highlight">Registration</span>
+          </h1>
+          
+          <p class="hero-description">
+            Form a Nidhi Company to promote savings and borrowing among members. 
+            This structure is ideal for businesses focused on mutual financial 
+            assistance and community-based lending.
+          </p>
+          
+          <div class="hero-cta">
+            <button class="btn-primary" (click)="onGetInTouch()">
+              <span>Get In Touch</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+            <button class="btn-secondary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polygon points="10 8 16 12 10 16 10 8"/>
+              </svg>
+              <span>Watch Overview</span>
+            </button>
+          </div>
+          
+          <div class="hero-stats" [@stagger]>
+            <div class="stat-item">
+              <div class="stat-number">7+</div>
+              <div class="stat-label">Minimum Members</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">₹10L</div>
+              <div class="stat-label">Share Capital</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">3</div>
+              <div class="stat-label">Directors Required</div>
+            </div>
+          </div>
+        </div>       
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Section -->
+  <section class="why-choose-section animate-on-scroll">
+    <div class="container">
+      <div class="section-header" [@fadeInUp]>
+        <span class="section-tag">Benefits</span>
+        <h2 class="section-title">Why Choose a Nidhi Company?</h2>
+        <p class="section-subtitle-text">The ideal structure for mutual financial assistance and community lending</p>
+      </div>
+      
+      <div class="benefits-grid" [@stagger]>
+        @for (benefit of nidhiBenefits(); track benefit.title; let i = $index) {
+          <div class="benefit-card" [@zoomIn] [style.animation-delay]="i * 150 + 'ms'">
+            <div class="benefit-icon-wrapper">
+              <div class="benefit-icon">
+                @if (benefit.icon === 'piggy-bank') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/>
+                    <path d="M2 9.5a.5.5 0 1 0 1 0 .5.5 0 1 0-1 0"/>
+                    <path d="M15.5 3a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1z"/>
+                  </svg>
+                } @else if (benefit.icon === 'exchange') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="17 1 21 5 17 9"/>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                    <polyline points="7 23 3 19 7 15"/>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                  </svg>
+                } @else if (benefit.icon === 'building') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+                    <path d="M9 22v-4h6v4"/>
+                    <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>
+                  </svg>
+                } @else if (benefit.icon === 'shield') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                  </svg>
+                }
+              </div>
+              <div class="icon-ring"></div>
+            </div>
+            <h3 class="benefit-title">{{ benefit.title }}</h3>
+            <p class="benefit-description">{{ benefit.description }}</p>
+            <div class="benefit-glow"></div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Eligibility & Documents Section -->
+  <section class="details-section animate-on-scroll">
+    <div class="container">
+      <div class="details-grid">
+        <!-- Eligibility Card -->
+        <div class="detail-card" [@slideInScale]>
+          <div class="card-header">
+            <div class="card-icon-wrapper">
+              <div class="card-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <h3 class="detail-title">Eligibility Criteria</h3>
+              <p class="detail-subtitle">Requirements to form a Nidhi Company</p>
+            </div>
+          </div>
+          <ul class="detail-list">
+            @for (criteria of eligibilityCriteria(); track $index) {
+              <li class="detail-item" [@fadeInUp] [style.animation-delay]="$index * 100 + 'ms'">
+                <span class="check-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+                <span class="item-text">{{ criteria }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Documents Card -->
+        <div class="detail-card" [@slideInScale]>
+          <div class="card-header">
+            <div class="card-icon-wrapper">
+              <div class="card-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <h3 class="detail-title">Documents Required</h3>
+              <p class="detail-subtitle">Essential documents for registration</p>
+            </div>
+          </div>
+          <ul class="detail-list">
+            @for (doc of documentsRequired(); track $index) {
+              <li class="detail-item" [@fadeInUp] [style.animation-delay]="$index * 100 + 'ms'">
+                <span class="check-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </span>
+                <span class="item-text">{{ doc }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registration Process Section -->
+  <section class="process-section animate-on-scroll">
+    <div class="container">
+      <div class="process-header" [@fadeInUp]>
+        <span class="section-tag">Process</span>
+        <h2 class="section-title">Registration Process</h2>
+        <p class="section-subtitle-text">Simple 5-step process to establish your Nidhi Company</p>
+      </div>
+
+      <div class="process-timeline">
+        @for (step of registrationProcess(); track $index) {
+          <div class="process-step" 
+               [class.active]="activeStep() === $index"
+               [@fadeInUp] 
+               [style.animation-delay]="$index * 150 + 'ms'">
+            <div class="step-indicator">
+              <div class="step-circle">
+                <span class="step-number">{{ $index + 1 }}</span>
+                <div class="step-progress"></div>
+              </div>
+              <div class="step-line" *ngIf="$index < registrationProcess().length - 1"></div>
+            </div>
+            <div class="step-content">
+              <div class="step-label">Step {{ $index + 1 }}</div>
+              <div class="step-text">{{ step }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose BharatNXT Wave Section -->
+  <section class="why-choose-us-section animate-on-scroll">
+    <div class="container">
+      <div class="why-choose-wrapper">
+        <div class="why-choose-content" [@fadeInLeft]>
+          <span class="section-tag">Why Choose Us</span>
+          <h2 class="section-title">Why Register with BharatNXT Wave?</h2>
+          <p class="why-choose-description">
+            At <strong>BharatNXT Wave</strong>, we provide expert-led registration services to help you 
+            establish your Nidhi Company with full compliance and ease. We ensure you meet all 
+            regulatory requirements and guide you through post-registration activities.
+          </p>
+          
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-icon">✓</div>
+              <span>Expert Team with Years of Experience</span>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">✓</div>
+              <span>100% Compliance Guarantee</span>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">✓</div>
+              <span>Transparent Pricing</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="services-grid" [@stagger]>
+          @for (service of serviceCards(); track service.title; let i = $index) {
+            <div class="service-card" [@zoomIn] [style.animation-delay]="i * 100 + 'ms'">
+              <div class="service-icon-wrapper">
+                <div class="service-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+              </div>
+              <h4 class="service-title">{{ service.title }}</h4>
+              <p class="service-description">{{ service.description }}</p>
+              <div class="service-arrow">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section" [@fadeInUp]>
+    <div class="container">
+      <div class="cta-wrapper">
+        <div class="cta-background">
+          <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1920&q=80" 
+               alt="Business Team" 
+               class="cta-bg-image">
+          <div class="cta-overlay"></div>
+        </div>
+        <div class="cta-content">
+          <h2>Ready to Start Your Nidhi Company?</h2>
+          <p>Get started today with expert guidance and complete legal support</p>
+          <button class="btn-primary btn-large" (click)="onGetInTouch()">
+            Register Now
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
